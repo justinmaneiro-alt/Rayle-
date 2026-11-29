@@ -90,7 +90,7 @@ export async function monterPro(T) {
   })();
 
   /* ───── graphique propre / détails ───── */
-  const ICT_COUCHES = ['ictLiquidite', 'ictStructure', 'ictFvg', 'ictPd', 'ictTemps'];   // l'ICT n'est JAMAIS éteint par le graphique propre : seul son bouton le règle
+  const ICT_COUCHES = ['ictLiquidite', 'ictStructure', 'ictFvg', 'ictPd', 'ictTemps', 'cerveauNote', 'cerveauWyckoff', 'cerveauVsa', 'cerveauValeur'];   // l'ICT n'est JAMAIS éteint par le graphique propre : seul son bouton le règle
   const COUCHES_PROPRES = () => ({ ...Object.fromEntries(Object.keys(graph.couches()).map(k => [k, ICT_COUCHES.includes(k) ? !!graph.couches()[k] : false])), rayMa: false, rayBoites: false, rayGolden: false, rayNiveaux: false, rayScenarios: false });
   /* calques de la stratégie de Rayle (MA200 H1 colorée, boîtes, golden zone, BOS / MSS…) : leur modèle ne se recalcule que sur l'événement « change » de leur case (ou maj(true)) ; changer les calques du graphique ne suffit pas */
   const RAYLE = ['rayMa', 'rayBoites', 'rayGolden', 'rayNiveaux', 'rayScenarios'];

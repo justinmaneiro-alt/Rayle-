@@ -16,7 +16,7 @@ const frDate = d => { const [y, m, j] = String(d).split('-'); return `${j}/${m}/
 
 export function creerCerveau({ moteur, graph, racine = null, maintenant = () => Date.now(), fetchFn = (...a) => fetch(...a), id = null, auto = true } = {}) {
   const actifId = id || actifCourant(), instr = instrument(actifId);
-  const E = { cle: '', R: null, donnees: { cot: null, fred: null, dollar: null, actifJour: null }, etat: { cot: 'chargement', fred: 'chargement', dollar: 'chargement', actifJour: 'chargement' }, derniereCharge: 0, modele: null, calculs: 0, dernierMs: 0 };
+  const E = { cle: '', R: null, donnees: { cot: null, fred: null, dollar: null, actifJour: null }, etat: { cot: 'chargement', fred: 'chargement', dollar: 'chargement', actifJour: SYMBOLE_JOUR[actifId] ? 'chargement' : 'sans objet' }, derniereCharge: 0, modele: null, calculs: 0, dernierMs: 0 };
   const actifAvecVolume = instr.volume === 'reel';
 
   /* ───── données publiques (lues dans les snapshots du robot : aucune requête vers le Worker) ───── */
@@ -82,6 +82,7 @@ export function creerCerveau({ moteur, graph, racine = null, maintenant = () => 
   }
 
   /* ───── panneau « Contexte » (hors du graphique) : COT en H4 et Daily, intermarché ───── */
+  const sansTitre = t => String(t || '').replace(/^(COT|Intermarché)\s*(?::\s*)?/, '');
   const TITRE_DIR = { hausse: '↑ en hausse', baisse: '↓ en baisse', plat: '→ plat', inconnue: '? inconnue' };
   function htmlPanneau() {
     const R = E.R; if (!R) return '<p class="tor-doux">Contexte : pas assez de bougies closes sur cette unité.</p>';
@@ -89,23 +90,23 @@ export function creerCerveau({ moteur, graph, racine = null, maintenant = () => 
     for (const b of L) {
       if (b.bloc === 'COT') {
         if (b.ok) { const c = b.cot; parts.push(`<div class="cv-bloc"><b>COT · ${esc(c.libelle)}</b><p>Biais de fond <b>${esc(c.biais)}</b> · commerciaux <b>${Math.round(c.comm.index)}/100</b>${c.comm.extreme ? ' (' + esc(c.comm.extreme) + ')' : ''} · spéculateurs <b>${Math.round(c.spec.index)}/100</b>${c.spec.extreme ? ' (' + esc(c.spec.extreme) + ')' : ''}</p><p class="cv-doux">Rapport du ${esc(frDate(c.dateRapport))} (positions du mardi) · ${c.semaines} semaines · ${esc(courbe(c.serie52))}</p></div>`); }
-        else parts.push(`<div class="cv-bloc"><b>COT</b><p class="cv-doux">${esc(b.texte)}</p></div>`);
+        else parts.push(`<div class="cv-bloc"><b>COT</b><p class="cv-doux">${esc(sansTitre(b.texte))}</p></div>`);
       } else if (b.ok) {
         const i = b.inter; parts.push(`<div class="cv-bloc"><b>Intermarché${b.information ? ' <small>(information, non compté en ' + esc(R.unite) + ')</small>' : ''}</b>${Object.values(i.facteurs).map(f => `<p>${esc(f.nom)} : <b>${TITRE_DIR[f.direction] || f.direction}</b> sur 5 jours · ${f.active ? 'relation active' : 'relation inactive en ce moment'} (corrélation ${f.correlation == null ? '?' : esc(String(f.correlation.toFixed(2)).replace('.', ','))}) · donnée du ${esc(frDate(f.derniere.date))}</p>`).join('')}</div>`);
-      } else parts.push(`<div class="cv-bloc"><b>Intermarché</b><p class="cv-doux">${esc(b.texte)}</p></div>`);
+      } else parts.push(`<div class="cv-bloc"><b>Intermarché</b><p class="cv-doux">${esc(sansTitre(b.texte))}</p></div>`);
     }
     return parts.join('');
   }
   /* mini-courbe des 52 dernières semaines en caractères (aucune image) */
   const courbe = X => { if (!X || X.length < 4) return ''; const mn = Math.min(...X), mx = Math.max(...X), G = '▁▂▃▄▅▆▇█'; return mx > mn ? X.map(x => G[Math.min(7, Math.floor((x - mn) / (mx - mn) * 8))]).join('') : ''; };
   function rendrePanneau(el) {
-    if (!el) return; calculer(null); if (!el.querySelector('style[data-cv-css]')) el.insertAdjacentHTML('afterbegin', '<style data-cv-css>.cv-bloc{margin:4px 0;padding:6px 8px;border:1px solid rgba(160,175,185,.25);border-radius:6px}.cv-bloc p{margin:2px 0;line-height:1.35}.cv-doux{opacity:.7;font-size:.9em;word-break:break-all}</style>');
+    if (!el) return; calculer(null); el.querySelectorAll(':scope > p').forEach(x => x.remove()); if (!el.querySelector('style[data-cv-css]')) el.insertAdjacentHTML('afterbegin', '<style data-cv-css>.cv-bloc{margin:4px 0;padding:6px 8px;border:1px solid rgba(160,175,185,.25);border-radius:6px}.cv-bloc p{margin:2px 0;line-height:1.35}.cv-doux{opacity:.7;font-size:.9em;word-break:break-all}</style>');
     let c = el.querySelector('[data-cv-corps]'); if (!c) { c = document.createElement('div'); c.setAttribute('data-cv-corps', ''); el.appendChild(c); } c.innerHTML = htmlPanneau();
   }
 
   /* panneau : recalculé seulement si la clé de calcul a changé (clôture de bougie, unité, actif, nouvelles données) */
   let clePanneau = '';
   function rafraichir() { try { const el = racine && racine.querySelector('[data-cerveau-corps]'); if (!el) return; const R = calculer(null) || E.R, cle = R ? R.cle + '|' + E.etat.cot + E.etat.fred + E.etat.dollar + E.etat.actifJour : 'vide'; if (cle === clePanneau) return; clePanneau = cle; rendrePanneau(el); } catch (e) { /* le panneau n'est jamais bloquant */ } }
-  let minuterie = null, rafr = null; if (auto) { charger().then(() => { clePanneau = ''; rafraichir(); try { if (graph && graph.surPlage) graph.surPlage(); } catch (e) { /* */ } }).catch(() => { /* chaque source note son état */ }); minuterie = setInterval(() => { if (maintenant() - E.derniereCharge > 3 * 3600e3) charger().catch(() => { /* */ }); }, 30 * 60e3); rafr = setInterval(rafraichir, 15e3); setTimeout(rafraichir, 1500); }
+  let minuterie = null, rafr = null; if (auto) { charger().then(() => { clePanneau = ''; rafraichir(); try { if (graph && graph.surPlage) graph.surPlage(); } catch (e) { /* */ } }).catch(() => { /* chaque source note son état */ }); minuterie = setInterval(() => { if (maintenant() - E.derniereCharge > 3 * 3600e3) charger().catch(() => { /* */ }); }, 30 * 60e3); rafr = setInterval(rafraichir, 4e3); setTimeout(rafraichir, 1500); }
   return { calculer, noter, modele, lecture, charger, rendrePanneau, htmlPanneau, facteurs, etat: () => ({ ...E.etat, calculs: E.calculs, dernierMs: E.dernierMs, cle: E.cle }), donnees: () => E.donnees, actifId, rafraichir, arreter: () => { if (minuterie) clearInterval(minuterie); if (rafr) clearInterval(rafr); }, COUCHES_CERVEAU };
 }
