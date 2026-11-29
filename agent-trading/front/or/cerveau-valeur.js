@@ -69,7 +69,7 @@ export function niveauxValeur(M15, { maintenant, famille, atr = null, duree = 15
     const tol = (atr || 0) * C.pocLibreTolerance, apres = M15.filter(b => b.t >= p.fin && b.t + duree <= maintenant);
     out[cle] = { ...pr, nom: p.nom, libre: !apres.some(b => b.h >= pr.poc - tol && b.l <= pr.poc + tol) };
   }
-  if (!out.j1 && !out.s1) out.raison = 'Zones de valeur non disponibles : pas assez de bougies M15 avec volume sur la veille et la semaine précédente';
+  if (!out.j1 && !out.s1) out.raison = 'Zones de valeur non disponibles : pas assez de bougies de 15 minutes avec volume sur la veille et la semaine précédente';
   return out;
 }
 export const listeNiveaux = N => { const L = []; for (const k of ['j1', 's1']) { const x = N && N[k]; if (!x) continue; L.push({ cle: k, nom: `POC ${x.nom}`, court: `POC ${x.nom}`, p: x.poc, type: 'POC', libre: x.libre }, { cle: k, nom: `VAH ${x.nom}`, court: `VAH ${x.nom}`, p: x.vah, type: 'VAH', libre: false }, { cle: k, nom: `VAL ${x.nom}`, court: `VAL ${x.nom}`, p: x.val, type: 'VAL', libre: false }); } return L; };

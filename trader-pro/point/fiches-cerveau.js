@@ -2,7 +2,7 @@
    Les fichiers docs/connaissances/08…13 contiennent une fiche par concept (« ### fiche : id »), avec les champs id, nom, bloc, definition, reconnaitre, unites,
    annonce_souvent, pieges, lien_ict, phrase_vocale, sources. Ce module les découpe pour que Rayle ne charge QUE les fiches utiles (concepts vus sur le graphique + concept demandé),
    jamais les six fichiers d'un coup : les modèles gratuits et le modèle local ont un contexte court. */
-import { CONNAISSANCES } from './connaissances.js';
+import { CONNAISSANCES } from './connaissances-data.js';
 export const CHAMPS_FICHE = Object.freeze(['id', 'nom', 'bloc', 'definition', 'reconnaitre', 'unites', 'annonce_souvent', 'pieges', 'lien_ict', 'phrase_vocale', 'sources']);
 export const FICHIERS_CERVEAU = Object.freeze(['cot', 'wyckoff', 'vsa', 'valeur', 'intermarche', 'note-scenarios']);
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, ' ').replace(/\s+/g, ' ');

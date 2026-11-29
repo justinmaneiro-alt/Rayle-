@@ -6,6 +6,7 @@ import { lireActifPro, lireCot, lireCalendrier, lireActus, parId as ACTIF_PAR_ID
 import { sma, tendance, atr } from '../commun/analyse.js';
 import { regime } from '../terminal/aides.js';
 import { creerAnalyste, DECLARATIONS_ANALYSTE } from './analyste.js';
+import { repondreCerveau } from './reponses-cerveau.js';
 
 /* ───── reconnaissance des actifs (noms parlés → identifiants des données) ───── */
 const ALIAS = [['or', /\b(or|gold|xau|xauusd)\b/], ['us100', /\b(nasdaq|us ?100|ndx|nas100)\b/], ['us500', /\b(s ?p ?500|us ?500|sp500|s&p)\b/], ['btc', /\b(bitcoin|btc)\b/], ['sol', /\b(solana|sol)\b/], ['dxy', /\b(dxy|dollar index|indice dollar|dollar)\b/], ['petrole', /\b(petrole|pétrole|wti|brent|oil)\b/], ['eurusd', /\b(eur ?usd|euro dollar|euro)\b/]];
@@ -160,6 +161,10 @@ export async function executer(nom, args) {
 }
 /* repli sans IA (quota Gemini atteint ou Worker injoignable) : lit le prix et la tendance de l'actif cité, jamais « aucune donnée » si la donnée existe */
 export async function lectureLocale(texte) {
+  /* cerveau marché sans IA : COT, Wyckoff, VSA, zones de valeur, intermarché, note des scénarios (l'unité AFFICHÉE seulement ; tout vient du calcul du terminal) */
+  if (/scenario|cot|poc|spring|accumulation|distribution|wyckoff|vsa|absence de (demande|offre)|zone de valeur|dollar aide|taux reel|effort sans/.test(n)) {
+    try { const r = await OUTILS.cerveau_marche({ question: texte }), rep = repondreCerveau(texte, r && !r.indisponible ? r : { indisponible: true, raison: r && (typeof r.indisponible === 'string' ? r.indisponible : r.raison) }); if (rep) return rep.texte; } catch (e) { /* on retombe sur la lecture simple */ }
+  }
   /* question ICT sans IA : résumé déterministe d'UNE unité (celle nommée, sinon celle du graphique) : « En H1 : … » */
   const n = norm(texte);
   if (/\b(ict|fvg|order ?blocks?|killzones?|liquidites?|eqh|eql|top[ -]?down)\b/.test(n)) {
@@ -197,6 +202,8 @@ export function etiquettesDe(tour) {
       const d = dec(r.actif), te = r.tendance, p = r.penche || {};
       E.push({ label: 'Tendance ' + r.unite, val: te.sens === 'haussiere' ? 'haussière' : te.sens === 'baissiere' ? 'baissière' : 'indécise', sous: te.derniereCassure ? te.derniereCassure.type + ' ' + te.derniereCassure.niveau + ' ' + fr(te.derniereCassure.prix, d) : '', ton: te.sens === 'haussiere' ? 'haut' : te.sens === 'baissiere' ? 'bas' : '' });
       E.push({ label: 'Lecture ICT ' + r.unite, val: p.sens === 'achat' ? 'penche à l’achat' : p.sens === 'vente' ? 'penche à la vente' : 'neutre', sous: p.invalidation ? 'invalidation ' + fr(p.invalidation.prix, d) : '', ton: p.sens === 'achat' ? 'haut' : p.sens === 'vente' ? 'bas' : '' });
+    } else if (t.nom === 'cerveau_marche' && r.scenarios) {
+      for (const s of r.scenarios.slice(0, 2)) E.push({ label: 'Scénario ' + s.lettre + ' · ' + r.unite, val: s.note, sous: s.direction + ' · ' + (s.blocs || []).filter(b => b.verdict === 'confirme').length + ' pour, ' + (s.blocs || []).filter(b => b.verdict === 'gene').length + ' contre', ton: s.note === 'FORT' ? 'haut' : s.note === 'FAIBLE' ? 'bas' : '' });
     } else if (t.nom === 'mes_actifs' && r.horizons) {
       const h = r.horizons[2] || r.horizons[0]; if (h) E.push({ label: r.nom + ' · ' + h.horizon, val: h.verdict, sous: h.score100 != null ? h.score100 + ' / 100' : '', ton: h.score100 >= 58 ? 'haut' : h.score100 < 42 ? 'bas' : '' });
     } else if (t.nom === 'marches') {
@@ -214,6 +221,7 @@ export function surlignagesDe(tour) {
     if (t.nom === 'niveaux') { const px = r.prix, L = [...(r.reperesIct || []).map(x => ({ n: x.nom, p: x.prix })), ...(r.volume ? [{ n: 'POC H4', p: r.volume.pocH4 }] : [])].filter(x => Number.isFinite(x.p) && x.n !== 'Ouverture jour'); const proches = L.sort((a, b) => Math.abs(a.p - px) - Math.abs(b.p - px)).slice(0, 2); for (const x of proches) S.push({ type: 'prix', actif: r.actif, prix: x.p, texte: x.n }); }
     if (t.nom === 'marches' && r.cot) S.push({ type: 'cot', actif: (t.args && t.args.actif) || null });
     if (t.nom === 'mes_actifs') S.push({ type: 'carte', actif: r.actif });
+    if (t.nom === 'cerveau_marche' && r.scenarios) { for (const s of r.scenarios.slice(0, 2)) { if (s.entree && Number.isFinite(s.entree.bas)) S.push({ type: 'prix', actif: r.actif, prix: s.entree.bas, texte: 'entrée ' + s.lettre + ' ' + s.note }); if (Number.isFinite(s.invalidation)) S.push({ type: 'prix', actif: r.actif, prix: s.invalidation, texte: 'invalidation ' + s.lettre }); } for (const rg of (r.wyckoff && r.wyckoff.ranges) || []) if (rg.actif) S.push({ type: 'prix', actif: r.actif, prix: rg.borneHaute, texte: 'haut du range' }, { type: 'prix', actif: r.actif, prix: rg.borneBasse, texte: 'bas du range' }); }
     if (t.nom === 'lecture_ict' && r.penche && r.penche.invalidation && Number.isFinite(r.penche.invalidation.prix)) S.push({ type: 'prix', actif: r.actif, prix: r.penche.invalidation.prix, texte: 'invalidation ' + r.unite });
   }
   return S;

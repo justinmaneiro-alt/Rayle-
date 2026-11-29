@@ -26,7 +26,7 @@ export function calculerCerveau(e) {
   R.vsa = detecterVsa(B, { actif, unite, actifAvecVolume: avecVol, premium: e.premium || null, discount: e.discount || null });
   R.wyckoff = detecterWyckoff(B, { actif, unite, actifAvecVolume: avecVol, vsa: R.vsa });
   /* zones de valeur : seulement avec un volume fiable (celui des bougies M15 servant au profil) */
-  const vm = e.m15 && e.m15.length ? volumeFiable(e.m15, { actifAvecVolume: avecVol }) : { fiable: false, raison: avecVol ? 'bougies M15 indisponibles' : 'cet actif n’a pas de volume fiable (indice ou source sans volume réel)' };
+  const vm = e.m15 && e.m15.length ? volumeFiable(e.m15, { actifAvecVolume: avecVol }) : { fiable: false, raison: avecVol ? 'bougies de 15 minutes avec volume indisponibles' : 'cet actif n’a pas de volume fiable (indice ou source sans volume réel)' };
   R.valeur = vm.fiable ? niveauxValeur(e.m15, { maintenant, famille: familleDe(actif), atr: R.atr }) : { j1: null, s1: null, raison: 'Zones de valeur non disponibles : ' + vm.raison };
   const c = CONTRAT_DE[actif] && e.cot && e.cot.actifs ? e.cot.actifs[CONTRAT_DE[actif]] : null;
   R.cot = c ? analyserCot(c, { maintenant, id: actif }) : { disponible: false, raison: CONTRAT_DE[actif] ? 'COT non disponible : données du rapport indisponibles' : 'COT non disponible pour cet actif (aucun contrat suivi)' };
