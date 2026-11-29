@@ -11,6 +11,7 @@ const H = 3600e3;
 export function planRoute(chemin) {
   const u = new URL(chemin, 'http://x'), p = u.searchParams, r = u.pathname;
   if (r === '/__cot') { const k = String(p.get('inst') || 'OR').toUpperCase().replace(/[^A-Z0-9]/g, ''); return { cle: 'cot|' + k, fichier: `cot-${k}.json`, ttl: 3 * H, apres: d => reduireSerie(d, +p.get('n') || 160) }; }
+  if (r === '/__cerveau') { const k = p.get('id') === 'fred' ? 'fred' : 'cot'; return { cle: 'cerveau|' + k, fichier: `cerveau-${k}.json`, ttl: k === 'cot' ? 6 * H : 12 * H }; }
   if (r === '/__actus') { const q = String(p.get('q') || 'marches').replace(/[^a-z]/g, ''); return { cle: 'actus|' + q, fichier: `actus-${q}.json`, ttl: 10 * 60e3, apres: d => reduireItems(d, +p.get('n') || 40) }; }
   if (r === '/__banques') return { cle: 'banques', fichier: 'banques.json', ttl: 30 * 60e3 };
   if (r === '/__institutions') return { cle: 'institutions', fichier: 'institutions.json', ttl: 30 * 60e3 };
