@@ -41,6 +41,7 @@ export const familleDe = id => (['BTC', 'SOL', 'DOGE', 'ETH'].includes(String(id
 export function profilVolume(B, { debut = -Infinity, fin = Infinity, duree = 15 * 60e3, tranches = C.tranches, part = C.partVolume } = {}) {
   const S = B.filter(b => b.t >= debut && b.t < fin && Number.isFinite(b.v) && b.v >= 0 && Number.isFinite(b.h) && Number.isFinite(b.l));
   if (S.length < C.minBougies) return null;
+  const attendu = (fin - debut) / duree; if (Number.isFinite(attendu) && attendu > 0 && S.length / attendu < C.couvertureMin) return null;   // période trop mal couverte
   let bas = Infinity, haut = -Infinity; for (const b of S) { if (b.l < bas) bas = b.l; if (b.h > haut) haut = b.h; }
   if (!(haut > bas)) return null;
   const pas = (haut - bas) / tranches, V = new Array(tranches).fill(0); let total = 0;

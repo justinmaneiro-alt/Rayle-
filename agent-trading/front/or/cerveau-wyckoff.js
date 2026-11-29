@@ -83,52 +83,54 @@ function construireRange(B, A, VR, SR, w, { sansVolume, climax, n, actif, unite 
     if (ia > bc.i) { AR = ia; ajoute('AR', ia, B[ia].l, '', 'réaction automatique après le climax : elle fixe le bas du range.'); }
     if (AR != null) for (let j = AR + 1; j < n; j++) if (B[j].h >= B[bc.i].h - W.test.distanceAtr * aS(j) && B[j].c <= B[bc.i].h && (VR[j] == null || VR[j] < bc.vr)) { ST = j; ajoute('ST', j, B[j].h, '', 'retour près du plus haut du climax avec moins de volume : la demande s’épuise.'); break; }
   }
+  /* les événements ne sont lus que pendant la vie du range : jusqu'à la première clôture sortie de plus d'une hauteur (ensuite, c'est la tendance, pas le range) */
+  let lim = n - 1; for (let k = e + 1; k < n; k++) if (B[k].c > H + W.sortieHauteurs * h || B[k].c < Lo - W.sortieHauteurs * h) { lim = k; break; }
   /* Spring (+ test) et UT / UTAD (+ test) */
   const sp = W.spring; let i = s + R.evenementsApres;
   const test = (sens, pointe, iReint, vrPointe) => {   // sens +1 : test du spring ; −1 : test de l'UT
-    for (let j = iReint + 1; j <= Math.min(n - 1, iReint + W.test.fenetre); j++) {
+    for (let j = iReint + 1; j <= Math.min(lim, iReint + W.test.fenetre); j++) {
       const proche = sens > 0 ? B[j].l <= pointe + W.test.distanceAtr * aS(j) && B[j].c >= pointe : B[j].h >= pointe - W.test.distanceAtr * aS(j) && B[j].c <= pointe;
       if (proche && (sansVolume || vrPointe == null || (VR[j] != null && VR[j] < vrPointe))) return j;
     } return -1;
   };
   const springs = [], uts = [];
-  while (i < n) {
+  while (i <= lim) {
     const a = aS(i);
     if (B[i].l < Lo - sp.depassementAtr * a) {
       let r = -1; for (let j = i; j <= Math.min(n - 1, i + sp.reintegration); j++) if (B[j].c >= Lo && B[j].c <= H) { r = j; break; }
       if (r >= 0) { const vr = vol(i), q = sansVolume ? 'sans volume' : vr <= sp.vrPropre ? 'propre' : vr > sp.vrAConfirmer ? 'a_confirmer' : 'standard';
         const ev = ajoute('Spring', i, B[i].l, q, `passage sous le bas du range (${fr(Lo, 2)}) puis réintégration${sansVolume ? ' (prix seul, sans volume)' : ` avec un volume ×${fr(vr)} : ${q === 'propre' ? 'spring propre' : q === 'a_confirmer' ? 'spring à confirmer' : 'spring à surveiller'}`}.`);
         const t = test(1, B[i].l, r, vr); let evT = null; if (t >= 0) evT = ajoute('Test', t, B[t].l, '', 'retour près du plus bas du spring sans clôture dessous' + (sansVolume ? '.' : ', avec moins de volume : l’offre est tarie.'));
-        springs.push({ ev, test: evT }); i = r + 1; continue; }
+        springs.push({ ev, test: evT }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
     }
     i++;
   }
   i = s + R.evenementsApres;
-  while (i < n) {
+  while (i <= lim) {
     const a = aS(i);
     if (B[i].h > H + sp.depassementAtr * a) {
       let r = -1; for (let j = i; j <= Math.min(n - 1, i + sp.reintegration); j++) if (B[j].c <= H && B[j].c >= Lo) { r = j; break; }
       if (r >= 0) { const vr = vol(i), q = sansVolume ? 'sans volume' : vr <= sp.vrPropre ? 'propre' : vr > sp.vrAConfirmer ? 'a_confirmer' : 'standard', distrib = montee;
         const code = distrib ? 'UTAD' : 'UT', ev = ajoute(code, i, B[i].h, q, `passage au-dessus du haut du range (${fr(H, 2)}) puis réintégration${sansVolume ? ' (prix seul, sans volume)' : ` avec un volume ×${fr(vr)}`}.`);
         const t = test(-1, B[i].h, r, vr); let evT = null; if (t >= 0) evT = ajoute('TestUT', t, B[t].h, '', 'retour près du plus haut de l’upthrust sans clôture au-dessus' + (sansVolume ? '.' : ', avec moins de volume : la demande est tarie.'));
-        uts.push({ ev, test: evT }); i = r + 1; continue; }
+        uts.push({ ev, test: evT }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
     }
     i++;
   }
   /* SOS / SOW puis LPS / LPSY */
   const sos = [], sow = []; const ss = W.sos;
-  for (let k = s + R.evenementsApres; k < n; k++) {
+  for (let k = s + R.evenementsApres; k <= lim; k++) {
     const ok = SR[k] != null && SR[k] >= ss.sr && (sansVolume || (VR[k] != null && VR[k] >= ss.vr));
-    if (ok && B[k].c > H && !sos.some(q => q.i === k - 1)) { const ev = ajoute('SOS', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture au-dessus du haut du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : la demande prend le contrôle.`); sos.push(ev); }
-    if (ok && B[k].c < Lo && !sow.some(q => q.i === k - 1)) { const ev = ajoute('SOW', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture sous le bas du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : l’offre prend le contrôle.`); sow.push(ev); }
+    if (ok && B[k].c > H && !sos.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOS', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture au-dessus du haut du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : la demande prend le contrôle.`); sos.push(ev); }
+    if (ok && B[k].c < Lo && !sow.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOW', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture sous le bas du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : l’offre prend le contrôle.`); sow.push(ev); }
   }
   const lps = [], lpsy = [];
-  for (const so of sos) { const k = so.i, fin = Math.min(n - 1, k + W.lps.fenetre);
+  for (const so of sos) { const k = so.i, fin = Math.min(lim, k + W.lps.fenetre);
     for (let j = k + 2; j <= fin; j++) { if (!(B[j].c > B[j].o)) continue; const rep = []; for (let q = k + 1; q < j; q++) rep.push(q);
       const bas = Math.min(...rep.map(q => B[q].l)); if (bas < mid) break; const moy = sansVolume ? null : rep.reduce((x, q) => x + (VR[q] ?? 0), 0) / rep.length;
       if (!sansVolume && !(moy < VR[k])) continue; const iBas = rep.reduce((m, q) => (B[q].l < B[m].l ? q : m), rep[0]);
       lps.push(ajoute('LPS', iBas, B[iBas].l, bas >= H ? 'au-dessus de la borne' : 'dans le range', `repli qui tient ${bas >= H ? 'au-dessus du haut du range' : 'au-dessus du milieu du range'}${sansVolume ? '' : ` sur un volume moyen ×${fr(moy)} inférieur à celui du SOS`}, puis bougie haussière : dernier point d’appui.`)); break; } }
-  for (const so of sow) { const k = so.i, fin = Math.min(n - 1, k + W.lps.fenetre);
+  for (const so of sow) { const k = so.i, fin = Math.min(lim, k + W.lps.fenetre);
     for (let j = k + 2; j <= fin; j++) { if (!(B[j].c < B[j].o)) continue; const rep = []; for (let q = k + 1; q < j; q++) rep.push(q);
       const haut = Math.max(...rep.map(q => B[q].h)); if (haut > mid) break; const moy = sansVolume ? null : rep.reduce((x, q) => x + (VR[q] ?? 0), 0) / rep.length;
       if (!sansVolume && !(moy < VR[k])) continue; const iHaut = rep.reduce((m, q) => (B[q].h > B[m].h ? q : m), rep[0]);

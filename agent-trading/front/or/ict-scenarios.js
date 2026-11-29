@@ -57,7 +57,7 @@ export function scenariosIct(an, { prix = null } = {}) {
 
 /* deux lignes pour la carte ⓘ */
 export function resumeScenarios(R) {
-  const L = (R && R.scenarios) || []; return L.map(s => `${s.lettre}${s.gris ? ' (neutre)' : ''} : ${s.dir > 0 ? 'rebond' : 'rejet'} sur ${s.zone.court} ${px(s.zone.bas)} – ${px(s.zone.haut)}, puis ${s.cible.court} ${px(s.cible.p)} ; invalidation ${s.invalidation.texte}.`);
+  const L = (R && R.scenarios) || []; return L.map(s => `${s.lettre}${s.gris ? ' (neutre)' : ''}${s.note ? ' · note ' + s.note : ''} : ${s.dir > 0 ? 'rebond' : 'rejet'} sur ${s.zone.court} ${px(s.zone.bas)} – ${px(s.zone.haut)}, puis ${s.cible.court} ${px(s.cible.p)} ; invalidation ${s.invalidation.texte}.`);
 }
 /* phrase lue à voix haute pour « Rayle, quels scénarios ? » */
 export function voixScenarios(R, unite = '') {

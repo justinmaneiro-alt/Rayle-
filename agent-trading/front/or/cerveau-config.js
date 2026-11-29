@@ -50,6 +50,7 @@ export const CERVEAU = Object.freeze({
     sos: Object.freeze({ sr: 1.2, vr: 1.3 }),                                  // signe de force : amplitude ≥ 1,2 et volume ≥ 1,3
     lps: Object.freeze({ fenetre: 20 }),                                       // dernier point d'appui : cherché dans les 20 bougies qui suivent le SOS
     sortieHauteurs: 1,         // phase E : prix sorti du range de plus d'une hauteur de range
+    delaiEntreEvenements: 10,  // deux événements du même type (spring, UT, SOS, SOW) sont séparés d'au moins 10 bougies : sinon une oscillation autour d'une borne ferait 20 étiquettes
     climaxAvant: 3, climaxApres: 5,         // un climax « au début du range ou juste avant » : de 3 bougies avant à 5 après le début
     balayageMax: 400,          // un range est cherché dans les 400 dernières bougies au plus
     actifMaxApres: 40,         // un range dont la dernière bougie date de plus de 40 bougies n'est plus « actif » (il est archivé)
@@ -63,6 +64,7 @@ export const CERVEAU = Object.freeze({
     partVolume: 0.7,           // la zone de valeur contient 70 % du volume
     verdict: Object.freeze({ cibleAtr: 0.3, premierTiers: 1 / 3 }),            // confirme : cible à 0,3 ATR ou moins d'un POC / VAH / VAL ; gêne : POC dans le premier tiers du trajet
     minBougies: 12,            // une période de moins de 12 bougies M15 n'a pas de profil
+    couvertureMin: 0.6,        // la période doit être couverte à 60 % au moins par des bougies (sinon le POC serait celui d'un morceau de période) : « non disponible »
     pocLibreTolerance: 0.1,    // un POC est « libre » tant qu'aucune bougie postérieure ne l'a touché (tolérance 0,1 ATR),
     libreAuDela: 1             // un POC libre « au niveau de la cible ou au-delà » compte s'il est au plus à 1 trajet (entrée → cible) au-delà de la cible : au-delà, c'est un autre mouvement
   }),
