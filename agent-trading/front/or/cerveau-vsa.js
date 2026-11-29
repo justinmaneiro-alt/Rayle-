@@ -13,7 +13,6 @@ const NOMS = Object.freeze({
 });
 const COURT = Object.freeze({ climax_vente: 'CV', climax_achat: 'CA', volume_arret_bas: 'VA', volume_arret_haut: 'VA', absence_demande: 'AD', absence_offre: 'AO', effort_haut: 'EF', effort_bas: 'EF' });
 export const CODES_VSA = Object.freeze(Object.keys(NOMS));
-export const nomVsa = code => NOMS[code] || code;
 export const SENS_VSA = Object.freeze({ climax_vente: 1, volume_arret_bas: 1, absence_offre: 1, effort_bas: 1, climax_achat: -1, volume_arret_haut: -1, absence_demande: -1, effort_haut: -1 });
 
 /* contexte : { actif, unite, volume: { fiable, raison }, premium(prix) → bool, discount(prix) → bool } ; premium / discount viennent de l'ICT (facultatifs) */
@@ -71,7 +70,7 @@ export function verdictVsa(res, { dir, zone = null, prix = null, atr = null, n =
   const nn = n ?? res.n, a = atr || 0, D = V.verdict.distanceAtr * a, E = res.evenements.filter(e => e.i >= nn - V.verdict.fenetre);
   const proches = E.filter(e => (zone ? e.haut >= zone.bas - D && e.bas <= zone.haut + D : false) || (Number.isFinite(prix) ? e.haut >= prix - D && e.bas <= prix + D : false));
   const pour = proches.filter(e => e.sens === dir), contre = proches.filter(e => e.sens === -dir), age = e => nn - 1 - e.i;
-  const dit = e => `${e.nom.toLowerCase()} il y a ${age(e)} bougie${age(e) > 1 ? 's' : ''} (volume ×${fr(e.vr)})`;
+  const dit = e => `${e.nom.toLowerCase()} ${age(e) === 0 ? 'sur la dernière bougie' : 'il y a ' + age(e) + ' bougie' + (age(e) > 1 ? 's' : '')} (volume ×${fr(e.vr)})`;
   if (pour.length && !contre.length) return { bloc: 'vsa', verdict: 'confirme', texte: 'VSA : ' + dit(pour[pour.length - 1]) + ' dans le sens du scénario', evenements: pour };
   if (contre.length && !pour.length) return { bloc: 'vsa', verdict: 'gene', texte: 'VSA : ' + dit(contre[contre.length - 1]) + ' à contre-sens du scénario', evenements: contre };
   if (pour.length && contre.length) return { bloc: 'vsa', verdict: 'neutre', texte: 'VSA : signaux dans les deux sens près de la zone (' + pour.length + ' pour, ' + contre.length + ' contre)', evenements: [...pour, ...contre] };

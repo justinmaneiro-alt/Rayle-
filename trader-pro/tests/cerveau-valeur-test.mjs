@@ -20,6 +20,8 @@ const iso = t => new Date(t).toISOString().slice(0, 16) + 'Z';
   const P = profilVolume(B, { duree: M }); v(P && P.total === 1201 && P.poc >= 99.9 && P.poc < 100.2, 'bougies de 4 points à volume uniforme : le POC reste dans la tranche la plus chargée (' + (P && P.poc.toFixed(2)) + ')'); }
 v(profilVolume([{ t: 1, o: 1, h: 2, l: 1, c: 1, v: 5 }], {}) === null, 'moins de 12 bougies : pas de profil');
 v(profilVolume(Array.from({ length: 20 }, (_, i) => ({ t: i * M, o: 5, h: 6, l: 4, c: 5, v: 0 })), { duree: M }) === null, 'volume nul : pas de profil (jamais inventé)');
+/* une période couverte à moins de 60 % n'a pas de profil (le POC serait celui d'un morceau de période) */
+v(profilVolume(Array.from({ length: 20 }, (_, i) => ({ t: i * M, o: 100 + i, h: 100 + i, l: 100 + i, c: 100 + i, v: 10 })), { debut: 0, fin: 96 * M, duree: M }) === null, 'période couverte à 21 % seulement : pas de profil (« non disponible »)');
 /* filtre de période : seules les bougies de [début, fin) comptent */
 { const B = []; for (let k = 0; k < 40; k++) B.push({ t: k * M, o: 100 + k, h: 100 + k, l: 100 + k, c: 100 + k, v: 10 }); const P = profilVolume(B, { debut: 20 * M, fin: 40 * M, duree: M }); v(P && P.bougies === 20 && P.bas === 120, 'la période retient seulement ses 20 bougies'); }
 

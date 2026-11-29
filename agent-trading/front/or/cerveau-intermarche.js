@@ -8,7 +8,6 @@ import { fr } from './cerveau-base.js';
 
 const C = CERVEAU.intermarche, JOUR = 86400e3;
 export const NOM_FACTEUR = Object.freeze({ dollar: 'dollar', reel: 'taux réel US 10 ans', nominal: 'taux US 10 ans' });
-const jourDe = t => new Date(t).toISOString().slice(0, 10);
 const frDate = d => { const [, m, j] = String(d).split('-'); return `${j}/${m}`; };
 
 /* variations journalières alignées par date : actif en % ; dollar en % ; taux en points de pourcentage (différences) */
@@ -67,4 +66,3 @@ export function resumeIntermarche(an) {
   if (!an.disponible) return an.raison || 'Intermarché non disponible.';
   return Object.values(an.facteurs).map(f => `${f.nom} : ${f.direction === 'hausse' ? 'en hausse' : f.direction === 'baisse' ? 'en baisse' : 'plat'} sur 5 jours, ${f.active ? 'relation active' : 'relation inactive en ce moment'} (corrélation ${f.correlation == null ? 'inconnue' : fr(f.correlation, 2)} sur ${f.paires} jours), dernière donnée du ${frDate(f.derniere.date)}.`).join(' ');
 }
-export { jourDe };

@@ -12,8 +12,6 @@ const NOM = Object.freeze({
   SC: 'SC (climax de vente)', BC: 'BC (climax d’achat)', AR: 'AR (rebond / réaction automatique)', ST: 'ST (test secondaire)', Spring: 'Spring', Test: 'Test du spring', UT: 'UT (upthrust)', UTAD: 'UTAD',
   TestUT: 'Test de l’upthrust', SOS: 'SOS (signe de force)', SOW: 'SOW (signe de faiblesse)', LPS: 'LPS (dernier point d’appui)', LPSY: 'LPSY'
 });
-export const nomWyckoff = code => NOM[code] || code;
-export const CODES_WYCKOFF = Object.freeze(Object.keys(NOM));
 const LIBELLE_CONTEXTE = Object.freeze({ accumulation: 'Accumulation probable', reaccumulation: 'Ré-accumulation probable', distribution: 'Distribution probable', redistribution: 'Re-distribution probable', indetermine: 'Range indéterminé' });
 
 /* un range valide sur [s, e] ? bornes = 95e centile des plus hauts et 5e centile des plus bas */
@@ -161,7 +159,7 @@ export function verdictWyckoff(res, { dir, n = null } = {}) {
     if (!signes.length) continue; const s = signes.sort((a, b) => b.e.i - a.e.i)[0], item = { r, s };
     ((acc ? 1 : -1) === dir ? pour : contre).push(item);
   }
-  const phrase = it => `${LIBELLE_CONTEXTE[it.r.contexte].toLowerCase()} (phase ${it.r.phase}), ${it.s.t} il y a ${age(it.s.e)} bougie${plur(age(it.s.e))}`;
+  const phrase = it => `${LIBELLE_CONTEXTE[it.r.contexte].toLowerCase()} (phase ${it.r.phase}), ${it.s.t} ${age(it.s.e) === 0 ? 'sur la dernière bougie' : 'il y a ' + age(it.s.e) + ' bougie' + plur(age(it.s.e))}`;
   if (pour.length && !contre.length) return { bloc: 'wyckoff', verdict: 'confirme', texte: 'Wyckoff : ' + phrase(pour[0]) + (res.sansVolume ? ' (sans volume)' : ''), ranges: pour.map(x => x.r) };
   if (contre.length && !pour.length) return { bloc: 'wyckoff', verdict: 'gene', texte: 'Wyckoff : ' + phrase(contre[0]) + ' à contre-sens du scénario' + (res.sansVolume ? ' (sans volume)' : ''), ranges: contre.map(x => x.r) };
   const r0 = res.ranges[0];

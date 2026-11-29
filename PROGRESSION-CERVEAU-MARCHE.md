@@ -9,11 +9,11 @@ Branche de travail : `maj-cerveau-marche`. Sauvegarde : tag et branche `sauvegar
 | 2 | Données (volume, COT, intermarché) | fait |
 | 3 | Fiches de connaissances | fait |
 | 4 | Détecteurs + tests | fait |
-| 5 | Note des scénarios ICT | module fait (verdicts, note, classement) ; branchement au terminal en cours |
-| 6 | Affichage sobre | à faire |
-| 7 | Rayle : cerveau, voix, explications | à faire |
-| 8 | Vérification | à faire |
-| 9 | Publication et retour arrière | à faire |
+| 5 | Note des scénarios ICT | fait |
+| 6 | Affichage sobre | fait |
+| 7 | Rayle : cerveau, voix, explications | fait |
+| 8 | Vérification | fait |
+| 9 | Publication et retour arrière | fait |
 
 ## Notes phase 0
 - Les fichiers non suivis `modules/terminal-trading/relais-pc/relais.log` (journal local) et `ui/assets/ville-source.mp4` (11 Mo) n'ont pas été commités : ils n'ont pas leur place dans le dépôt public. Seul `PROMPT-CERVEAU-MARCHE-RAYLE.md` a été commité (`wip: état avant cerveau marché`).
@@ -29,3 +29,9 @@ Branche de travail : `maj-cerveau-marche`. Sauvegarde : tag et branche `sauvegar
 - Modules purs dans agent-trading/front/or/ : cerveau-config (tous les seuils), cerveau-base, cerveau-vsa, cerveau-wyckoff, cerveau-valeur, cerveau-cot, cerveau-intermarche, cerveau-note. ict-v2 (scellé) non touché.
 - Choix pris seul : moyennes VR/SR sur les 20 bougies PRÉCÉDENTES ; bornes de range = 5e / 95e centile des mèches, tirées du cœur de la fenêtre (sans les 5 dernières bougies) ; un range qui suit une tendance démarre à l'extrême de cette tendance (le climax) ; PS/PSY et BU non détectés (pas de règle chiffrée) ; POC libre au-delà de la cible : au plus un trajet (entrée-cible) au-delà ; sans volume, SOS/SOW/LPS/LPSY sont lus sur l'amplitude seule.
 - Tests : fiches 204, VSA 35, Wyckoff 46, valeur 36, COT+intermarché 50, note 27 (dont 1 024 combinaisons de verdicts et la non-régression ICT sur 12 séries / 23 scénarios). Ajoutés à npm test.
+
+## Notes phases 5 à 9
+- Note des scénarios branchée au terminal (cerveau-or.js, ict-or.js, ict-dessin.js, ict-objets.js, graphique-or.js), couches Wyckoff / VSA / valeur, panneau Contexte, outil cerveau_marche (analyste.js), fiches ciblées (connaissances.js), version 2026.11.29.1.
+- Fichiers verrouillés (outils.js, cerveau.js) remis à l'identique : le test verrou-v8 passe.
+- Worker : non modifié, non redéployé (version en place 99331c28-1102-4ba9-bebd-51381c68cb8a).
+- Voir RAPPORT-CERVEAU-MARCHE.md et RETOUR-ARRIERE-CERVEAU-MARCHE.md.

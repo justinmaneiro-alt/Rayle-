@@ -10,7 +10,7 @@ const C = CERVEAU.cot, JOUR = 86400e3;
 export const CONTRAT_DE = Object.freeze({ OR: 'OR', NASDAQ: 'NASDAQ', SP500: 'SP500', BTC: 'BTC', SOL: 'SOL', PETROLE: 'PETROLE' });
 /* sur les indices et les cryptos, « commerciaux » mélange banques et arbitragistes : la lecture est moins nette */
 export const LECTURE_MOINS_NETTE = Object.freeze(['NASDAQ', 'SP500', 'BTC', 'SOL']);
-const frDate = d => { const [y, m, j] = String(d).split('-'); return `${j}/${m}`; };
+const frDate = d => { const [, m, j] = String(d).split('-'); return `${j}/${m}`; };
 const frDateLongue = d => { const [y, m, j] = String(d).split('-'); return `${j}/${m}/${y}`; };
 
 /* index 0 à 100 de la dernière valeur de X sur les `k` dernières valeurs (null s'il en manque ou si le plus haut égale le plus bas) */

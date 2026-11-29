@@ -16,7 +16,7 @@ const FIN = ' C’est toi qui décides.';
 const principal = L => (L.scenarios || []).find(s => s.rang === 'principal') || (L.scenarios || [])[0] || null;
 const choisir = (L, texte) => { const n = norm(texte), S = L.scenarios || []; return (/\b(b|alternatif|autre|second)\b/.test(n) && S.find(s => s.rang === 'alternatif')) || (/\b(a|principal)\b/.test(n) && S.find(s => s.rang === 'principal')) || principal(L); };
 const NOM_BLOC = { cot: 'COT', wyckoff: 'Wyckoff', vsa: 'VSA', valeur: 'Zones de valeur', intermarche: 'Intermarché' };
-const court = (t, n = 150) => { const s = String(t); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf(' ; '), c.lastIndexOf(', '), c.lastIndexOf(' ')); return c.slice(0, i > 60 ? i : n) + '…'; };
+const court = (t, n = 150) => { const s = String(t); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf(' ; '), c.lastIndexOf(', '), c.lastIndexOf(' ')); return c.slice(0, i > 60 ? i : n).replace(/[ ,;:(]+$/, '') + '…'; };
 const phraseBloc = b => court(b.texte.replace(/^[A-Za-zéèÉ ]+ : /, ''));
 const liste = L => L.slice(0, 2).map(phraseBloc).join(' ; ');
 
@@ -59,7 +59,7 @@ function montrer(L, q) {
   const code = /spring/.test(n) ? 'Spring' : /utad|upthrust/.test(n) ? 'UTAD' : /\bsos\b/.test(n) ? 'SOS' : /\bsow\b/.test(n) ? 'SOW' : /lpsy/.test(n) ? 'LPSY' : /\blps\b/.test(n) ? 'LPS' : /\btest\b/.test(n) ? 'Test' : null;
   const E = W.ranges.flatMap(r => r.evenements.map(e => ({ ...e, range: r.libelle }))).filter(e => !code || e.type === code || (code === 'UTAD' && /^UT/.test(e.type)) || (code === 'Spring' && e.type === 'Spring')).sort((a, b) => a.age - b.age);
   const e = E[0]; if (!e) return { texte: `${entete(L)}je ne vois pas de ${code ? code.toLowerCase() : 'événement Wyckoff'} sur cette unité en ce moment.${FIN}`, surligner: [] };
-  return { texte: `${entete(L)}je te montre le ${e.type.toLowerCase()} : à ${nb(e.prix, 2)}, ${age(e.age)}${e.qualite && !['standard', ''].includes(e.qualite) ? ` (${String(e.qualite).replace('a_confirmer', 'à confirmer')})` : ''}, dans un contexte de ${e.range.replace(' · ', ', ').replace(/^./, m => m.toLowerCase())}. Je pose un repère sur le graphique.${FIN}`, surligner: [{ prix: e.prix, texte: e.type }] };
+  return { texte: `${entete(L)}je te montre le ${e.type.toLowerCase()} : à ${nb(e.prix, 2)}, ${age(e.age)}${e.qualite && !['standard', ''].includes(e.qualite) ? ` (${String(e.qualite).replace('a_confirmer', 'à confirmer')})` : ''}, contexte : ${e.range.replace(' · ', ', ').replace(/^./, m => m.toLowerCase())}. Je pose un repère sur le graphique.${FIN}`, surligner: [{ prix: e.prix, texte: e.type }] };
 }
 function vsa(L, q) {
   const V = L.vsa; if (!V || V.indisponible) return { texte: `${entete(L)}${V && V.indisponible ? V.indisponible : 'le VSA n’est pas disponible'} : sans volume fiable, je ne lis pas l’absence de demande.${FIN}`, surligner: [] };

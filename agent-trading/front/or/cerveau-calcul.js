@@ -9,7 +9,7 @@ import { detecterWyckoff, verdictWyckoff } from './cerveau-wyckoff.js';
 import { niveauxValeur, verdictValeur, listeNiveaux, familleDe } from './cerveau-valeur.js';
 import { analyserCot, verdictCot, CONTRAT_DE } from './cerveau-cot.js';
 import { analyserIntermarche, verdictIntermarche } from './cerveau-intermarche.js';
-import { noterScenario, classerScenarios, BLOCS, NOM_BLOC, SYMBOLE } from './cerveau-note.js';
+import { classerScenarios, noterScenario, detail } from './cerveau-note.js';
 
 export const UNITES_MS = Object.freeze({ M15: 15 * 60e3, H1: 3600e3, H4: 4 * 3600e3, J: 86400e3 });
 /* clé de cache : change à la clôture d'une bougie, au changement d'actif ou d'unité (jamais au tick) */
@@ -55,9 +55,8 @@ export function noterScenarios(S, R, prix) {
 }
 /* texte du carré (« A · FORT »), bulle détaillée et phrase vocale : l'ICT reste lisible, la note s'y ajoute */
 function enrichir(sc, R) {
-  const f = x => (Number.isFinite(x) ? Number(x).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(/[  ]/g, ' ') : '—');
-  const lignes = [`${sc.rang === 'principal' ? 'Principal' : 'Alternatif'} · note ${sc.note} · ${R.unite === 'J' ? 'Daily' : R.unite}`, `Entrée : ${f(sc.zone.bas)} à ${f(sc.zone.haut)}`, `Invalidation : ${sc.invalidation.texte}`, `Cible : ${sc.cible.nom || f(sc.cible.p)}`, sc.pourquoiNote,
-    ...sc.verdictsNote.map(v => `${SYMBOLE[v.verdict] || '–'} ${v.texte}`), 'Une possibilité, pas une prévision. La note ne bloque rien.'];
+  const d = detail(sc, 1), lignes = [`${sc.rang === 'principal' ? 'Principal' : 'Alternatif'} · note ${sc.note} · ${R.unite === 'J' ? 'Daily' : R.unite}`, `Entrée : ${d.entree}`, `Invalidation : ${d.invalidation}`, `Cible : ${sc.cible.nom || d.cible}`, d.pourquoi,
+    ...d.blocs.map(b => `${b.symbole} ${b.texte}`), 'Une possibilité, pas une prévision. La note ne bloque rien.'];
   const voix = `${sc.voix} Note ${sc.note} : ${sc.pourquoiNote}`;
   return { ...sc, court: `${sc.lettre} · ${sc.note}`, bulle: lignes, voix, nom: `${sc.nom} · note ${sc.note}` };
 }
@@ -89,4 +88,3 @@ export function contextePanneau(R) {
   L.push({ bloc: 'Intermarché', ok: !!R.inter.disponible, inter: R.inter, texte: R.inter.disponible ? null : R.inter.raison, information: !CERVEAU.intermarche.unitesComptees.includes(R.unite) });
   return L;
 }
-export { BLOCS, NOM_BLOC };

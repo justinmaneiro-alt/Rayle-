@@ -48,8 +48,7 @@ export function classerScenarios(notes, prix) {
   const P = marque(principal, 'principal', 'A'), Al = alternatif ? marque(alternatif, 'alternatif', 'B') : null;
   return { principal: P, alternatif: Al, autres: autres.map(s => ({ ...s, lettreIct: s.lettreIct || s.lettre, rang: 'autre' })), tous: [P, ...(Al ? [Al] : []), ...autres] };
 }
-/* ligne de résumé à l'écran (« FORT » en badge, détail au toucher) */
-export const badge = sc => sc.note;
+/* détail affiché au toucher : entrée, invalidation, cible, pourquoi, puis ✔ confirme, ✖ gêne, – neutre ou non disponible avec la phrase chiffrée de chaque bloc */
 export function detail(sc, dec = 1) {
   const f = x => (Number.isFinite(x) ? Number(x).toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/[  ]/g, ' ') : '—');
   return { titre: `Scénario ${sc.lettre} · ${sc.note}`, entree: sc.zone ? `${f(sc.zone.bas)} à ${f(sc.zone.haut)}` : '—', invalidation: sc.invalidation ? sc.invalidation.texte || f(sc.invalidation.prix) : '—', cible: sc.cible ? f(sc.cible.p) : '—', pourquoi: sc.pourquoiNote,

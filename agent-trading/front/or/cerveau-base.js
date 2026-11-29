@@ -39,5 +39,4 @@ export function centile(X, q) {
   const S = [...X].filter(Number.isFinite).sort((a, b) => a - b); if (!S.length) return NaN;
   const p = (S.length - 1) * q, i = Math.floor(p), f = p - i; return i + 1 < S.length ? S[i] * (1 - f) + S[i + 1] * f : S[i];
 }
-export const arrondi = (x, d = 2) => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : null);
 export const fr = (x, d = 1) => (Number.isFinite(x) ? Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/[  ]/g, ' ') : '—');
