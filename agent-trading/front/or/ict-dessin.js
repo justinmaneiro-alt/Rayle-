@@ -90,9 +90,10 @@ export function dessinerIct(ctx, T, m, { xDeT, yDe, ecran = (typeof window !== '
     if (pl.replie) return;
     if (c.style === 'texte') { ctx.font = F(false); ctx.fillStyle = 'rgba(170,180,190,.95)'; ctx.fillText(c.texte, pl.x + 2, pl.y + fs); cadres.push({ kind: c.o.kind, famille: c.o.famille, x0: pl.x, x1: pl.x + c.w, y0: pl.y, y1: pl.y + c.h, objet: c.o, carre: true, g: { p: c.o.p, texte: c.o.nom, detail: [...(c.o.statut ? ['statut : ' + c.o.statut] : []), ...(c.o.pourquoi || [])] } }); return; }
     const [fond, txt] = FOND[c.style] || FOND.gris; ctx.fillStyle = fond; if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(pl.x, pl.y, c.w, c.h, 3); ctx.fill(); } else ctx.fillRect(pl.x, pl.y, c.w, c.h);
-    if (c.style === 'scA' || c.style === 'scB') { ctx.strokeStyle = c.style === 'scA' ? 'rgba(255,255,255,.95)' : `rgba(${COUL.prise},.95)`; ctx.lineWidth = 1; ctx.strokeRect(pl.x + 0.5, pl.y + 0.5, c.w - 1, c.h - 1); }
+    if (c.style === 'scA' || c.style === 'scB') { const nt = c.o && c.o.note;   // note du cerveau marché : FORT = cadre épais, FAIBLE = cadre en tirets et texte atténué, MOYEN = cadre habituel
+      ctx.strokeStyle = c.style === 'scA' ? 'rgba(255,255,255,.95)' : `rgba(${COUL.prise},.95)`; ctx.lineWidth = nt === 'FORT' ? 2 : 1; if (nt === 'FAIBLE') ctx.setLineDash([3, 2]); ctx.strokeRect(pl.x + 0.5, pl.y + 0.5, c.w - 1, c.h - 1); ctx.setLineDash([]); ctx.lineWidth = 1; }
     if (c.style === 'gris') { ctx.strokeStyle = `rgba(${COUL.prise},.95)`; ctx.lineWidth = 1; ctx.strokeRect(pl.x + 0.5, pl.y + 0.5, c.w - 1, c.h - 1); }
-    ctx.font = F(true); ctx.fillStyle = txt; ctx.fillText(c.texte, pl.x + 5, pl.y + c.h - 6);
+    ctx.font = F(true); ctx.fillStyle = c.o && c.o.note === 'FAIBLE' ? '#aab3bc' : txt; ctx.fillText(c.texte, pl.x + 5, pl.y + c.h - 6);
     cadres.push({ kind: c.o.kind, famille: c.o.famille, x0: pl.x, x1: pl.x + c.w, y0: pl.y, y1: pl.y + c.h, objet: c.o, carre: true, g: { p: c.o.p ?? (c.o.cible ? c.o.cible.p : (c.o.bas + c.o.haut) / 2), texte: c.o.nom, detail: c.o.kind === 'scenario' ? (c.o.bulle || []) : [...(c.o.statut ? ['statut : ' + c.o.statut] : []), ...(c.o.pourquoi || [])] } }); });
   cadres.etiquettes = cadres.carres; cadres.etiquettesDemandees = cadres.demandes;
   return cadres;

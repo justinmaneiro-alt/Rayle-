@@ -9,6 +9,7 @@ import { yahoo } from '../app-pc/terminal-sources.mjs';
 import { listeUnivers, telechargerJour, nomFichierJour } from './univers-jours.mjs';
 import { construirePro } from './pro.mjs';
 import { actusAccueil } from './actus-accueil.mjs';
+import { cerveauCot, cerveauFred, valideCot, valideFred } from './cerveau.mjs';
 
 export const SYMBOLES_BOUGIES = ['^NDX', '^GSPC', 'BTC-USD', 'SOL-USD', 'GC=F', 'CL=F', 'DX-Y.NYB', 'EURUSD=X', 'CHF=X'];
 export const INTERVALLES_BOUGIES = [['5m', '14d'], ['15m', '60d'], ['1h', '730d'], ['1d', '10y']];
@@ -39,6 +40,9 @@ ajoute('institutions.json', ['horaire'], () => institutions(), d => (d && d.f13 
 ajoute('sante.json', ['horaire', 'rapide'], () => sante(), d => (d && (d.reels || d.fed) ? true : 'aucune donnée de santé'));
 ajoute('gld.json', ['horaire'], () => gld(), d => (d && d.serie && d.serie.length > 10 ? true : 'série GLD vide'));
 for (const k of Object.keys(MARCHES_COT)) ajoute(`cot-${k}.json`, ['horaire'], () => cot(k, 300), d => (d && d.serie && d.serie.length ? true : aucuneErreur(d)));
+/* cerveau marché : COT Legacy (hebdomadaire) et séries FRED (journalières), avec garde-fou de fréquence dans cerveau.mjs */
+ajoute('cerveau-cot.json', ['horaire'], () => cerveauCot(sortie), valideCot);
+ajoute('cerveau-fred.json', ['horaire'], () => cerveauFred(sortie), valideFred);
 for (const sym of SYMBOLES_BOUGIES) for (const [iv, rg] of INTERVALLES_BOUGIES) ajoute(nomBougies(sym, iv), ['bougies'], async () => compacter(await bougies(sym, iv, rg)), d => (d && d.b && d.b.length > 30 ? true : 'trop peu de bougies'));
 for (const sym of SYMBOLES_FUTURES) for (const [iv, rg] of INTERVALLES_BOUGIES.filter(x => x[0] === '1h' || x[0] === '1d')) ajoute(nomBougies(sym, iv), ['bougies'], async () => compacter(await bougies(sym, iv, rg)), d => (d && d.b && d.b.length > 20 ? true : 'trop peu de bougies'));
 /* Phase 6 : séries journalières ajustées de l'univers (couverture et performances) */

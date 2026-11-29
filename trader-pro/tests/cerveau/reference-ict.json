@@ -1,0 +1,414 @@
+{
+ "OR": {
+  "M15": {
+   "maintenant": 1795985100000,
+   "ok": true,
+   "sens": "achat",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 3664.4,
+      "haut": 3671.16,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 3680.31,
+      "type": "ITH"
+     },
+     "invalidation": 3664.4
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 3668.16,
+      "haut": 3675.06,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 3664.4,
+      "type": "ITL"
+     },
+     "invalidation": 3675.06
+    }
+   ]
+  },
+  "H1": {
+   "maintenant": 1795982400000,
+   "ok": true,
+   "sens": "achat",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 3665.09,
+      "haut": 3668.17,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 3684.43,
+      "type": "ITH"
+     },
+     "invalidation": 3665.09
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 3668.16,
+      "haut": 3679.22,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 3651.84,
+      "type": "ITL"
+     },
+     "invalidation": 3679.22
+    }
+   ]
+  },
+  "H4": {
+   "maintenant": 1795975200000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 3594.04,
+      "haut": 3637.66,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 3684.43,
+      "type": "ITH"
+     },
+     "invalidation": 3594.04
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 3687.13,
+      "haut": 3712.25,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 3429.53,
+      "type": "ITL"
+     },
+     "invalidation": 3712.25
+    }
+   ]
+  },
+  "J": {
+   "maintenant": 1795910400000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 3605.85,
+      "haut": 3653.96,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 3898.63,
+      "type": "PWH"
+     },
+     "invalidation": 3605.85
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 3625.74,
+      "haut": 3720.16,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 3325.719829,
+      "type": "ITL"
+     },
+     "invalidation": 3720.16
+    }
+   ]
+  }
+ },
+ "NASDAQ": {
+  "M15": {
+   "maintenant": 1795803300000,
+   "ok": true,
+   "sens": "achat",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 26591.607422,
+      "haut": 26726.388672,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 26875.527344,
+      "type": "ITH"
+     },
+     "invalidation": 26591.607422
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 26639.171875,
+      "haut": 26768.544922,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 25848.931641,
+      "type": "ITL"
+     },
+     "invalidation": 26768.544922
+    }
+   ]
+  },
+  "H1": {
+   "maintenant": 1795806000000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 26167.351563,
+      "haut": 26477.414063,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 26875.527344,
+      "type": "EQH"
+     },
+     "invalidation": 26167.351563
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 26627.173828,
+      "haut": 26844.214844,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 24978.300781,
+      "type": "PDL"
+     },
+     "invalidation": 26844.214844
+    }
+   ]
+  },
+  "H4": {
+   "maintenant": 1795816800000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 24915.066406,
+      "haut": 25676.955078,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 27744.945313,
+      "type": "PWH"
+     },
+     "invalidation": 24915.066406
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 26831.802734,
+      "haut": 27018.277344,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 24915.066406,
+      "type": "EQL"
+     },
+     "invalidation": 27018.277344
+    }
+   ]
+  },
+  "J": {
+   "maintenant": 1795876200000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 24721.560547,
+      "haut": 24884.679688,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 27749.349609,
+      "type": "PWH"
+     },
+     "invalidation": 24721.560547
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 26540.320313,
+      "haut": 27007.869141,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 24910.480469,
+      "type": "EQL"
+     },
+     "invalidation": 27007.869141
+    }
+   ]
+  }
+ },
+ "BTC": {
+  "M15": {
+   "maintenant": 1795985100000,
+   "ok": true,
+   "sens": "achat",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 60066.71875,
+      "haut": 60169.050781,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 60904.570313,
+      "type": "ITH"
+     },
+     "invalidation": 60066.71875
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 60170.101563,
+      "haut": 61186.019531,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 59754.949219,
+      "type": "EQL"
+     },
+     "invalidation": 61186.019531
+    }
+   ]
+  },
+  "H1": {
+   "maintenant": 1795982400000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 60128.339844,
+      "haut": 60282.21875,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 62099.988281,
+      "type": "ITH"
+     },
+     "invalidation": 60128.339844
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 60146.511719,
+      "haut": 61224.46875,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 58229.230469,
+      "type": "ITL"
+     },
+     "invalidation": 61224.46875
+    }
+   ]
+  },
+  "H4": {
+   "maintenant": 1795975200000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "A",
+     "dir": 1,
+     "zone": {
+      "bas": 57934.539063,
+      "haut": 59118.71875,
+      "type": "OB"
+     },
+     "cible": {
+      "p": 62099.988281,
+      "type": "ITH"
+     },
+     "invalidation": 57934.539063
+    },
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 59979.140625,
+      "haut": 61224.46875,
+      "type": "FVG"
+     },
+     "cible": {
+      "p": 57214.46875,
+      "type": "ITL"
+     },
+     "invalidation": 61224.46875
+    }
+   ]
+  },
+  "J": {
+   "maintenant": 1795910400000,
+   "ok": true,
+   "sens": "neutre",
+   "scenarios": [
+    {
+     "lettre": "B",
+     "dir": -1,
+     "zone": {
+      "bas": 61492.648438,
+      "haut": 63706.886719,
+      "type": "breaker"
+     },
+     "cible": {
+      "p": 55149.566406,
+      "type": "PWL"
+     },
+     "invalidation": 63706.886719
+    }
+   ]
+  }
+ }
+}

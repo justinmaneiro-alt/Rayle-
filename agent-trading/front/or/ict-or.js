@@ -7,6 +7,8 @@ import { lectureIct, resumeIct, resumeCarte } from './ict-lecture.js';
 import { objetsIct, badgeIct, LEGENDE_ICT } from './ict-objets.js';
 import { scenariosIct, resumeScenarios, voixScenarios } from './ict-scenarios.js';
 import { taillePoliceCarre } from './ict-carres.js';
+import { creerCerveau } from './cerveau-or.js';
+import { COUCHES_CERVEAU } from './cerveau-calcul.js';
 const CLE_FWD = 'rayle_or_ict_forward', CLE_REG = 'rayle_or_ict_reglages', H = 3600e3;
 /* v2 : cinq couches, toutes calculées sur l'UNITÉ du graphique (ict-v2). Le registre forward et les mesures restent ceux d'ict-v1 (H1 seulement). */
 export const COUCHES_ICT = Object.freeze({ ictLiquidite: 'ICT · liquidité (EQH / EQL, PDH / PDL, sessions)', ictStructure: 'ICT · structure (ITH / ITL de l\'unité)', ictFvg: 'ICT · FVG / order blocks', ictPd: 'ICT · premium / discount (équilibre)', ictTemps: 'ICT · temps (killzones, minuit New York)' });
@@ -32,6 +34,8 @@ export function phraseMesureIct(stats, groupe, famille) {
 }
 export function creerIct({ racine, moteur, graph, structure, parler = () => {}, maintenant = () => Date.now(), fetchFn = (...a) => fetch(...a), stats = null, auto = true } = {}) {
   const E = { stats, reg: { max: 8, ...lire(CLE_REG, {}) }, registre: lire(CLE_FWD, []), an: null, B: null, cle: '', rapport: null, vus: new Set(), pret: false, an2: null, cle2: '', legende: false, ui: null, bulle: null, pref: { actif: false, mode: 'essentiel', ...lire(CLE_ETAT, {}) }, carteOuverte: false, legendeOuverte: false, modeleCourant: null };
+  /* cerveau marché : COT, Wyckoff, VSA, zones de valeur, intermarché → NOTE des scénarios ICT (jamais un filtre) ; calcul à la clôture de bougie seulement */
+  E.cerv = creerCerveau({ moteur, graph, maintenant, fetchFn, auto, racine });
   /* ict-v2 : bougies de l'unité affichée (moteur.serie()), closes seulement, ATR de cette unité ; jamais une autre unité */
   function analyser2() {
     const S = moteur.S, u = S.periode, ser = (moteur.serie ? moteur.serie() : []) || [], B = ser.slice(-1500), ms = (V2.UNITES[u] || {}).ms; if (!ms || B.length < 40) { E.an2 = null; E.cle2 = ''; return false; }
@@ -59,9 +63,9 @@ export function creerIct({ racine, moteur, graph, structure, parler = () => {}, 
   /* ───── modèle dessiné : la liste d'objets NOMMÉS d'ict-objets.js (la même que lit Rayle avec lecture_ict) ───── */
   const couchesActives = () => { const c = couches(); return { ictLiquidite: !!c.ictLiquidite, ictStructure: !!c.ictStructure, ictFvg: !!c.ictFvg, ictPd: !!c.ictPd, ictTemps: !!c.ictTemps }; };
   function modele() {
-    analyser2(); const an = E.an2; if (!an || !an.ok) return null; const prix = moteur.S.prix ?? an.prix, complet = E.pref.mode === 'complet', SC = scenariosIct(an, { prix }), anU = complet ? (analyseLarge() || an) : an; E.scenarios = SC;
+    analyser2(); const an = E.an2; if (!an || !an.ok) return null; const prix = moteur.S.prix ?? an.prix, complet = E.pref.mode === 'complet', SC0 = scenariosIct(an, { prix }), anU = complet ? (analyseLarge() || an) : an; E.cerv.calculer(an); const SC = E.cerv.noter(SC0, an, prix, couches()); E.scenarios = SC;
     const R = objetsIct(anU, { mode: E.pref.mode, couches: couchesActives(), prix, fenetre: complet ? fenetreVisible(anU) : null, scenarios: SC });
-    const M = { objets: R.objets, pastilles: R.pastilles, mode: E.pref.mode, unite: an.nom, atr: R.atr, badge: badgeIct(an), fenetre: R.fenetre }; E.modeleCourant = M; return M;
+    const M = { objets: R.objets, pastilles: R.pastilles, mode: E.pref.mode, unite: an.nom, atr: R.atr, badge: badgeIct(an), fenetre: R.fenetre, cerveau: E.cerv.modele(couches()) }; E.modeleCourant = M; return M;
   }
   /* ───── interface DOM par-dessus le graphique : badge d'UNE ligne + ⓘ (carte fermée par défaut), bouton « ? Légende » (fermée par défaut), UNE bulle d'objet ───── */
   const fsEcran = () => taillePoliceCarre(typeof window !== 'undefined' ? window.innerWidth : 1200);
@@ -95,7 +99,8 @@ export function creerIct({ racine, moteur, graph, structure, parler = () => {}, 
   function fermerTout() { E.carteOuverte = false; E.legendeOuverte = false; fermerBulle(); }
   /* la bulle : 4 lignes au plus (le nom, le statut et le prix, une ou deux raisons) ; « Rayle, explique » donne le reste */
   function lignesBulle(o) {
-    if (o.kind === 'scenario' && o.bulle) return o.bulle.slice(0, 4);
+    if (o.kind === 'cerveau' && o.bulle) return o.bulle.slice(0, 5);   // couches du cerveau marché : l'explication de l'objet touché
+    if (o.kind === 'scenario' && o.bulle) return o.bulle.slice(0, o.note ? 12 : 4);   // scénario noté : entrée, invalidation, cible, pourquoi, puis ✔ / ✖ / – de chaque bloc
     const prix = o.prix || (o.niveaux ? o.niveaux.map(n => n.nom).join(' · ') : o.bas != null ? `${nb(o.bas, 1)} à ${nb(o.haut, 1)}` : o.p != null ? nb(o.p, 1) : ''), pq = (o.pourquoi || []).filter(Boolean), aussi = (o.autres || []).length ? 'Aussi : ' + o.autres.join(' · ') : null;
     return [`Statut : ${o.statut || '—'}${prix ? ' · ' + prix : ''}`, pq[0], aussi || pq[1]].filter(Boolean).slice(0, 3);
   }
@@ -138,8 +143,8 @@ export function creerIct({ racine, moteur, graph, structure, parler = () => {}, 
   function atrArr(B) { const o = new Array(B.length).fill(null); let s = 0; const tr = i => Math.max(B[i].h - B[i].l, Math.abs(B[i].h - B[i - 1].c), Math.abs(B[i].l - B[i - 1].c)); for (let i = 1; i < B.length; i++) { s += tr(i); if (i > 14) s -= tr(i - 14); if (i >= 14) o[i] = s / 14; } return o; }
   /* ── bouton « Analyse ICT » : un clic calcule et dessine, un second clic efface ── */
   function basculer(v) {
-    const on = v == null ? !actif() : !!v; const o = {}; for (const k of Object.keys(COUCHES_ICT)) o[k] = on; graph.couches(o);
-    for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT) c.checked = on;
+    const on = v == null ? !actif() : !!v; const o = {}; for (const k of Object.keys(COUCHES_ICT)) o[k] = on; if (on) for (const k of Object.keys(COUCHES_CERVEAU)) o[k] = true; graph.couches(o);
+    for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT || (on && c.dataset.couche in COUCHES_CERVEAU)) c.checked = on;
     E.pref.actif = on; sauverPref(); if (on) { analyser(); analyser2(); E.rapport = rapportV2(); } maj(true); evenement(); return on;
   }
   /* rapport du panneau et résumé parlé : ict-v2, sur l'unité du graphique (même texte que l'outil `lecture_ict` de Rayle) */
@@ -163,7 +168,7 @@ export function creerIct({ racine, moteur, graph, structure, parler = () => {}, 
   /* ── voix : « Analyse ICT de la semaine » ── */
   function parlerRapport() { analyser2(); E.rapport = rapportV2(); return E.rapport.texte; }
   const commande = texte => { const n = String(texte || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, ' ');
-    if (/\bquels? scenarios?\b|\bscenarios? ict\b|\bles scenarios (a|b)\b/.test(n)) { if (!actif()) basculer(true); analyser2(); const a = E.an2; if (!a || !a.ok) return 'Pas assez de bougies closes sur cette unité pour proposer un scénario.'; return voixScenarios(scenariosIct(a, { prix: moteur.S.prix ?? a.prix }), a.nom); }
+    if (/\bquels? scenarios?\b|\bscenarios? ict\b|\bles scenarios (a|b)\b/.test(n)) { if (!actif()) basculer(true); analyser2(); const a = E.an2; if (!a || !a.ok) return 'Pas assez de bougies closes sur cette unité pour proposer un scénario.'; const px = moteur.S.prix ?? a.prix; return voixScenarios(E.cerv.noter(scenariosIct(a, { prix: px }), a, px, couches()), a.nom); }
     if (/\bict (complet|essentiel)\b/.test(n)) { const m = /complet/.test(n) ? 'complet' : 'essentiel'; if (!actif()) basculer(true); regler(m); return `ICT ${m}.`; }
     if (/\b(cache|masque|efface|desactive) (l )?ict\b/.test(n)) { basculer(false); return 'J\'ai caché l\'ICT.'; }
     if (/\b(affiche|montre|active|mets) (l )?ict\b/.test(n)) { basculer(true); return `ICT affiché en ${E.pref.mode}.`; } if (/analyse ict|ict de la semaine|rapport ict|efface l analyse ict|masque l analyse ict|ferme l analyse ict/.test(n)) { if (/efface|masque|ferme/.test(n)) { basculer(false); return 'J\'ai effacé l\'analyse ICT du graphique.'; } if (!actif()) basculer(true); else maj(true); return parlerRapport(); } return null; };
@@ -172,9 +177,9 @@ export function creerIct({ racine, moteur, graph, structure, parler = () => {}, 
     el0.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'ict-lire') { const t = parlerRapport(); try { parler(t); } catch (e) { /* */ } } else if (b.dataset.a === 'ict-legende') { E.legendeOuverte = !E.legendeOuverte; b.setAttribute('aria-pressed', String(E.legendeOuverte)); rendreUI(); } });
   }
   for (const b of racine.querySelectorAll('[data-a="ict-un-clic"]')) b.addEventListener('click', () => { basculer(); });
-  if (E.pref.actif && !actif()) { try { const o = {}; for (const k of Object.keys(COUCHES_ICT)) o[k] = true; graph.couches(o); for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT) c.checked = true; } catch (e) { /* graphique pas prêt */ } }
+  if (E.pref.actif && !actif()) { try { const o = {}; for (const k of [...Object.keys(COUCHES_ICT), ...Object.keys(COUCHES_CERVEAU)]) o[k] = true; graph.couches(o); for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT) c.checked = true; } catch (e) { /* graphique pas prêt */ } }
   let minuterie = null, resv = null; if (auto) { chargerStats().then(() => maj(true)); minuterie = setInterval(() => { try { if (actif()) maj(); } catch (e) { /* */ } }, 30000); resv = setInterval(reserver, 1500); setTimeout(reserver, 300); try { window.addEventListener('resize', reserver); } catch (e) { /* */ } }
   /* Complet : quand la plage visible change (défilement, zoom), les objets sont recalculés pour ce qui est à l'écran (anti-rebond de 150 ms dans le graphique) */
   graph.surPlage = () => { if (actif() && E.pref.mode === 'complet') { try { graph.ict(modele()); rendreUI(); } catch (e) { /* graphique pas prêt */ } } };
-  return { maj, basculer, commande, rapport: () => { analyser2(); return rapportV2(); }, rapportV1: () => { analyser(); return E.an ? I.rapport(E.an, { maintenant: maintenant() }) : null; }, lecture: lectureDe, scenarios: () => { analyser2(); return E.an2 && E.an2.ok ? scenariosIct(E.an2, { prix: moteur.S.prix ?? E.an2.prix }) : { scenarios: [] }; }, reaffirmer() { if (E.pref.actif && !actif()) { try { const o = {}; for (const k of Object.keys(COUCHES_ICT)) o[k] = true; graph.couches(o); for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT) c.checked = true; } catch (e) { /* */ } } maj(true); }, activer: basculer, mode: regler, etatIct: () => ({ actif: actif(), mode: E.pref.mode, carte: !!E.carteOuverte, legende: !!E.legendeOuverte }), reserver, fermerTout, ouvrirBulle, bulle: () => E.bulle, expliquer, derniereQuestion: () => E.derniereQuestion || null, analyse: () => { analyser2(); return E.an2; }, modele, unite: () => moteur.S.periode, parlerRapport, chargerStats, phraseMesure: (g, f) => phraseMesureIct(E.stats, g, f), actif, etat: () => ({ an: E.an, registre: E.registre.slice(), reg: E.reg, stats: E.stats, rapport: E.rapport }), injecter(stats) { E.stats = stats; }, detruire() { clearInterval(minuterie); clearInterval(resv); } };
+  return { maj, basculer, commande, rapport: () => { analyser2(); return rapportV2(); }, rapportV1: () => { analyser(); return E.an ? I.rapport(E.an, { maintenant: maintenant() }) : null; }, lecture: lectureDe, scenarios: () => { analyser2(); if (!E.an2 || !E.an2.ok) return { scenarios: [] }; const px = moteur.S.prix ?? E.an2.prix; return E.cerv.noter(scenariosIct(E.an2, { prix: px }), E.an2, px, couches()); }, cerveau: () => { analyser2(); const an = E.an2 && E.an2.ok ? E.an2 : null, px = an ? moteur.S.prix ?? an.prix : null, S = an ? E.cerv.noter(scenariosIct(an, { prix: px }), an, px, couches()) : null; return E.cerv.lecture(an, S); }, cerveauApi: E.cerv, reaffirmer() { if (E.pref.actif && !actif()) { try { const o = {}; for (const k of [...Object.keys(COUCHES_ICT), ...Object.keys(COUCHES_CERVEAU)]) o[k] = true; graph.couches(o); for (const c of racine.querySelectorAll('[data-couche]')) if (c.dataset.couche in COUCHES_ICT) c.checked = true; } catch (e) { /* */ } } maj(true); }, activer: basculer, mode: regler, etatIct: () => ({ actif: actif(), mode: E.pref.mode, carte: !!E.carteOuverte, legende: !!E.legendeOuverte }), reserver, fermerTout, ouvrirBulle, bulle: () => E.bulle, expliquer, derniereQuestion: () => E.derniereQuestion || null, analyse: () => { analyser2(); return E.an2; }, modele, unite: () => moteur.S.periode, parlerRapport, chargerStats, phraseMesure: (g, f) => phraseMesureIct(E.stats, g, f), actif, etat: () => ({ an: E.an, registre: E.registre.slice(), reg: E.reg, stats: E.stats, rapport: E.rapport }), injecter(stats) { E.stats = stats; }, detruire() { clearInterval(minuterie); clearInterval(resv); } };
 }

@@ -138,7 +138,7 @@ export function objetsIct(an, { mode = 'essentiel', couches = null, prix = null,
   /* ── scénarios A et B de Rayle (ict-scenarios.js, la même analyse que `lecture_ict`) : Essentiel = A seul, Complet = A et B ; pas dans la plage historique ── */
   let SCEN = null;
   if (!histo) { SCEN = scenarios || scenariosIct(an, { prix: px0 });
-    for (const sc of SCEN.scenarios.filter(q => complet || q.lettre === 'A')) add({ id: 'scenario|' + sc.lettre, famille: 'scenario', kind: 'scenario', nom: sc.nom, court: sc.court, style: sc.lettre === 'A' && !sc.gris ? 'blanc' : 'gris', detail: 'une possibilité, pas une prévision · invalidation ' + sc.invalidation.texte, lettre: sc.lettre, role: sc.role, gris: sc.gris, sens: sc.dir, zone: sc.zone, cible: sc.cible, invalidation: sc.invalidation, bulle: sc.bulle, voix: sc.voix, prio: 20, statut: 'possibilité', pourquoi: sc.bulle }); }
+    for (const sc of SCEN.scenarios.filter(q => complet || q.lettre === 'A')) add({ id: 'scenario|' + sc.lettre, famille: 'scenario', kind: 'scenario', nom: sc.nom, court: sc.court, style: sc.lettre === 'A' && !sc.gris ? 'blanc' : 'gris', detail: 'une possibilité, pas une prévision · invalidation ' + sc.invalidation.texte, lettre: sc.lettre, role: sc.role, note: sc.note, rang: sc.rang, gris: sc.gris, sens: sc.dir, zone: sc.zone, cible: sc.cible, invalidation: sc.invalidation, bulle: sc.bulle, voix: sc.voix, prio: 20, statut: 'possibilité', pourquoi: sc.bulle }); }
 
   /* ── pastilles de l'axe : le PRIX seulement (la couleur est celle du niveau), pour la BSL et la SSL visées ── */
   const pastilles = []; if (on('ictLiquidite')) { if (ext.b) pastilles.push({ cote: 'BSL', p: ext.b.p }); if (ext.s) pastilles.push({ cote: 'SSL', p: ext.s.p }); }

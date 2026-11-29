@@ -6,7 +6,7 @@ import { choisirConnaissances, connaissancesPour, CONNAISSANCES } from '../point
 import { reperesDuJour } from '../lecture/sessions.js';
 let ok = 0, ko = 0; const v = (c, m) => { if (c) ok++; else { ko++; console.log('  ✗ ' + m); } };
 const L = lireConnaissances();
-v(L.map(x => x.id).join() === 'sessions,ma200,volume,structure,macro,ict,ict-unites', 'sept fichiers : sessions, MA200, volume, structure, macro, ict, ict-unites');
+v(L.map(x => x.id).join() === 'sessions,ma200,volume,structure,macro,ict,ict-unites,cot,wyckoff,vsa,valeur,intermarche,note-scenarios', 'treize fichiers : sept d’origine + cot, wyckoff, vsa, valeur, intermarche, note-scenarios');
 v(L.every(x => /tendance générale, \*\*pas une règle\*\*|Tendance générale, \*\*pas une règle\*\*|tendances générales, pas des règles/.test(x.texte)), 'chaque connaissance est marquée « tendance générale, pas une règle »');
 v(L.every(x => !/money management|ratio risque|taille de position/i.test(x.texte)), 'aucun module sur le money management ni le ratio risque / récompense');
 const src = fs.readFileSync(new URL('../point/connaissances-data.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); v(src === genererModule(), 'le module embarqué est à jour (node trader-pro/outils/connaissances.mjs)');
@@ -18,7 +18,7 @@ v(ligne('Ouverture COMEX') === n(R.comexOr) && ligne('Ouverture cash') === n(R.o
 v(ligne('Clôture cash') === n(R.clotureCashUS) && ligne('Fin de la session New York') === n(R.clotureNY), 'tableau : clôtures de New York = code');
 v(/14 h 30 à Paris/.test(doc) && /5 h au lieu de 6 h/.test(doc), 'le décalage de 3 semaines en mars et 1 semaine en octobre est expliqué');
 v(choisirConnaissances('que veut dire la cassure de la MA200 ?')[0].id === 'ma200' && choisirConnaissances('que fait le CPI sur l’or ?')[0].id === 'macro' && choisirConnaissances('range asiatique à Londres')[0].id === 'sessions' && choisirConnaissances('bougie de volume extrême')[0].id === 'volume', 'le choix selon la question');
-v(choisirConnaissances('blabla').length === 0 && choisirConnaissances('', { ids: ['macro'] }).length === 1 && CONNAISSANCES.length === 7, 'question sans rapport : rien chargé');
+v(choisirConnaissances('blabla').length === 0 && choisirConnaissances('', { ids: ['macro'] }).length === 1 && CONNAISSANCES.length === 13, 'question sans rapport : rien chargé');
 /* ICT : routage par les mots, et chargement forcé des deux fichiers (le mot « w » du fichier structure attrape « lows » : le routage par mots seul peut en perdre un) */
 v(choisirConnaissances('explique-moi le graphique H1 en ICT').some(c => c.id === 'ict-unites'), 'ICT : « explique-moi le graphique H1 en ICT » charge ict-unites');
 v(choisirConnaissances('c’est quoi un order block').some(c => c.id === 'ict'), 'ICT : « c’est quoi un order block » charge ict');
