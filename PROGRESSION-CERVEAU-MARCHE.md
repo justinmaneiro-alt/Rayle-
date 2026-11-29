@@ -5,7 +5,7 @@ Branche de travail : `maj-cerveau-marche`. Sauvegarde : tag et branche `sauvegar
 | Phase | Sujet | Statut |
 |---|---|---|
 | 0 | Sauvegarde | fait |
-| 1 | Comprendre l'existant + instantané de non-régression | à faire |
+| 1 | Comprendre l'existant + instantané de non-régression | fait |
 | 2 | Données (volume, COT, intermarché) | à faire |
 | 3 | Fiches de connaissances | à faire |
 | 4 | Détecteurs + tests | à faire |
