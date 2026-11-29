@@ -165,10 +165,11 @@ export function creerAnalyste(R) {
     const f = cadre(), T = f && f.contentWindow && f.contentWindow.TableauOr; if (!T || !T.ict || !T.ict.cerveau) return sans('le cerveau marché n’est pas encore chargé dans le terminal');
     let L; try { L = T.ict.cerveau(); } catch (e) { return sans('lecture du cerveau marché impossible (' + String((e && e.message) || e).slice(0, 80) + ')'); }
     if (!L || L.indisponible) return sans(L && L.raison ? L.raison : 'pas assez de bougies closes sur cette unité');
-    const F = await import('../point/fiches-cerveau.js'), concepts = [];
+    const F = await import('../point/fiches-cerveau.js'), R = await import('./reponses-cerveau.js'), concepts = [];
     for (const r of (L.wyckoff && L.wyckoff.ranges) || []) for (const e of r.evenements) { const k = /Spring/.test(e.type) && !/Test/.test(e.type) ? 'wyckoff-spring' : /^UT/.test(e.type) ? 'wyckoff-utad' : /SOS|SOW/.test(e.type) ? 'wyckoff-sos-sow' : /LPS/.test(e.type) ? 'wyckoff-lps' : null; if (k && !concepts.includes(k)) concepts.push(k); }
     const fiches = F.fichesPour(question || '', { concepts: question ? [] : concepts.slice(0, 2), max: 4 }).map(x => ({ id: x.id, nom: x.nom, texte: F.texteFiche(x), phraseVocale: x.phrase_vocale }));
-    return { ...L, fiches, affiche: true, lu: dateIso(Date.now()), consigne: 'Toujours « probable », jamais « certain » ; dis quand les blocs se contredisent ; cite la date du rapport COT et des séries FRED ; n’invente aucun chiffre ; une note FAIBLE n’est pas une interdiction ; la note ne bloque ni ne modifie jamais un scénario ICT ; c’est Justin qui décide.' };
+    const suggeree = question ? R.repondreCerveau(question, L) : null;
+    return { ...L, fiches, reponseSuggeree: suggeree ? suggeree.texte : null, affiche: true, lu: dateIso(Date.now()), consigne: 'Toujours « probable », jamais « certain » ; dis quand les blocs se contredisent ; cite la date du rapport COT et des séries FRED ; n’invente aucun chiffre ; une note FAIBLE n’est pas une interdiction ; la note ne bloque ni ne modifie jamais un scénario ICT ; c’est Justin qui décide.' };
   }
   return { outils: { manuel, analyse_marche, marche_global, lecture_graphique, lecture_ict, cerveau_marche } };
 }

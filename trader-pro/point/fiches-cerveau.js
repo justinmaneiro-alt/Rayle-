@@ -32,7 +32,7 @@ const MOTS = [
   ['valeur-poc-libre', /\bpoc libre\b/], ['valeur-acceptation', /\b(acceptation|rejet)\b/], ['valeur-principe', /\b(poc|vah|val|zone de valeur|profil)\b/],
   ['cot-index', /\bindex\b/], ['cot-commerciaux', /\bcommerciaux\b/], ['cot-speculateurs', /\b(speculateurs|non commerciaux)\b/], ['cot-variation', /\bvariation\b/], ['cot-rapport', /\b(cot|cftc|commitments)\b/],
   ['inter-or-taux-reel', /\btaux reels?\b/], ['inter-or-dollar', /\bdollar\b/], ['inter-indices-taux', /\btaux\b/], ['inter-relation-active', /\brelation (active|inactive)\b|\bintermarche\b/],
-  ['note-scenarios', /\b(note|fort|faible|gene|confirme|pourquoi ce scenario)\b/]
+  ['note-scenarios', /\b(note|fort|faible|gene|confirme|scenarios?)\b/]
 ];
 /* fiches à charger : celles des concepts demandés (ex. événements vus sur le graphique) puis celles que la question désigne ; au plus `max` */
 export function fichesPour(question, { concepts = [], max = 4 } = {}) {

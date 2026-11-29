@@ -69,12 +69,14 @@ export const COUCHES_CERVEAU = Object.freeze({
   cerveauVsa: 'Cerveau · VSA (marqueurs sur les bougies)',
   cerveauValeur: 'Cerveau · zones de valeur (POC, VAH, VAL de la veille et de la semaine)'
 });
+/* au plus les n derniers événements de chaque type (spring, UT, SOS…), dans l'ordre chronologique */
+const derniersParType = (E, n) => { const vus = {}, garde = new Set(); for (let i = E.length - 1; i >= 0; i--) { vus[E[i].code] = (vus[E[i].code] || 0) + 1; if (vus[E[i].code] <= n) garde.add(E[i]); } return E.filter(e => garde.has(e)); };
 const HAUSSIERS = new Set(['SC', 'AR', 'ST', 'Spring', 'Test', 'SOS', 'LPS']);
 export function modeleCerveau(R, couches = {}) {
   if (!R) return null; const M = { unite: R.unite, wyckoff: [], vsa: [], valeur: [], etat: {} };
   M.etat.vsa = R.vsa.ok ? 'ok' : R.vsa.raison; M.etat.wyckoff = R.wyckoff.ok ? (R.wyckoff.sansVolume ? 'sans volume' : 'ok') : R.wyckoff.raison; M.etat.valeur = R.valeur.j1 || R.valeur.s1 ? 'ok' : R.valeur.raison;
   if (couches.cerveauWyckoff && R.wyckoff.ok) for (const r of R.wyckoff.ranges) M.wyckoff.push({ actif: r.actif, tDebut: r.tDebut, tFin: r.actif ? null : r.tFin, borneHaute: r.borneHaute, borneBasse: r.borneBasse, libelle: r.libelle, sansVolume: r.sansVolume,
-    evenements: r.evenements.map(x => ({ code: x.code, court: x.court, t: x.t, prix: x.prix, bas: HAUSSIERS.has(x.code) || x.code === 'LPS', nom: x.nom, texte: x.texte, qualite: x.qualite })) });
+    evenements: derniersParType(r.evenements, CERVEAU.wyckoff.affichesParType).map(x => ({ code: x.code, court: x.court, t: x.t, prix: x.prix, bas: HAUSSIERS.has(x.code) || x.code === 'LPS', nom: x.nom, texte: x.texte, qualite: x.qualite })) });
   if (couches.cerveauVsa && R.vsa.ok) for (const x of marqueursRecents(R.vsa.evenements, R.n)) M.vsa.push({ t: x.t, bas: x.bas, haut: x.haut, sens: x.sens, court: x.court, nom: x.nom, texte: x.texte, qualite: x.qualite, i: x.i });
   if (couches.cerveauValeur) for (const x of listeNiveaux(R.valeur)) M.valeur.push({ p: x.p, nom: x.nom, court: x.court, type: x.type, libre: !!x.libre, cle: x.cle });
   return M;

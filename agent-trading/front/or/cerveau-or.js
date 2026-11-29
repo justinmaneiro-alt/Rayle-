@@ -48,7 +48,7 @@ export function creerCerveau({ moteur, graph, racine = null, maintenant = () => 
   /* calcul des cinq blocs pour (actif, unité affichée) ; recalculé seulement quand la clé change (clôture d'une bougie, nouvel actif, nouvelle unité, nouvelles données) */
   function calculer(an = null) {
     const u = moteur.S.periode, ms = UNITES_MS[u]; if (!ms) { E.R = null; return null; }
-    const B = bougiesCloses((moteur.serie ? moteur.serie() : []).slice(-1500), u, maintenant()); if (B.length < 40) { E.R = null; E.cle = ''; return null; }
+    const B = bougiesCloses((moteur.serie ? moteur.serie() : []).slice(-1000), u, maintenant()); if (B.length < 40) { E.R = null; E.cle = ''; return null; }
     const cle = cleCalcul({ actif: actifId, unite: u, B }); if (cle === E.cle && E.R && (E.R.avecIct || !an)) return E.R;   // un premier calcul sans l'ICT (panneau Contexte) est refait une fois avec le premium / discount de l'ICT
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0, pd = an && an.premiumDiscount;
     E.R = calculerCerveau({ actif: actifId, unite: u, B, maintenant: maintenant(), actifAvecVolume, m15: m15(), cot: E.donnees.cot, actifJour: E.donnees.actifJour, facteurs: facteurs(), premium: pd ? p => p > pd.equilibre : null, discount: pd ? p => p < pd.equilibre : null });

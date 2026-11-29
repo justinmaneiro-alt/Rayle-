@@ -101,7 +101,7 @@ function construireRange(B, A, VR, SR, w, { sansVolume, climax, n, actif, unite 
       if (r >= 0) { const vr = vol(i), q = sansVolume ? 'sans volume' : vr <= sp.vrPropre ? 'propre' : vr > sp.vrAConfirmer ? 'a_confirmer' : 'standard';
         const ev = ajoute('Spring', i, B[i].l, q, `passage sous le bas du range (${fr(Lo, 2)}) puis réintégration${sansVolume ? ' (prix seul, sans volume)' : ` avec un volume ×${fr(vr)} : ${q === 'propre' ? 'spring propre' : q === 'a_confirmer' ? 'spring à confirmer' : 'spring à surveiller'}`}.`);
         const t = test(1, B[i].l, r, vr); let evT = null; if (t >= 0) evT = ajoute('Test', t, B[t].l, '', 'retour près du plus bas du spring sans clôture dessous' + (sansVolume ? '.' : ', avec moins de volume : l’offre est tarie.'));
-        springs.push({ ev, test: evT }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
+        springs.push({ ev, test: evT, i, r }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
     }
     i++;
   }
@@ -113,7 +113,7 @@ function construireRange(B, A, VR, SR, w, { sansVolume, climax, n, actif, unite 
       if (r >= 0) { const vr = vol(i), q = sansVolume ? 'sans volume' : vr <= sp.vrPropre ? 'propre' : vr > sp.vrAConfirmer ? 'a_confirmer' : 'standard', distrib = montee;
         const code = distrib ? 'UTAD' : 'UT', ev = ajoute(code, i, B[i].h, q, `passage au-dessus du haut du range (${fr(H, 2)}) puis réintégration${sansVolume ? ' (prix seul, sans volume)' : ` avec un volume ×${fr(vr)}`}.`);
         const t = test(-1, B[i].h, r, vr); let evT = null; if (t >= 0) evT = ajoute('TestUT', t, B[t].h, '', 'retour près du plus haut de l’upthrust sans clôture au-dessus' + (sansVolume ? '.' : ', avec moins de volume : la demande est tarie.'));
-        uts.push({ ev, test: evT }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
+        uts.push({ ev, test: evT, i, r }); i = Math.max(r + 1, i + W.delaiEntreEvenements); continue; }
     }
     i++;
   }
@@ -121,8 +121,8 @@ function construireRange(B, A, VR, SR, w, { sansVolume, climax, n, actif, unite 
   const sos = [], sow = []; const ss = W.sos;
   for (let k = s + R.evenementsApres; k <= lim; k++) {
     const ok = SR[k] != null && SR[k] >= ss.sr && (sansVolume || (VR[k] != null && VR[k] >= ss.vr));
-    if (ok && B[k].c > H && !sos.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOS', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture au-dessus du haut du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : la demande prend le contrôle.`); sos.push(ev); }
-    if (ok && B[k].c < Lo && !sow.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOW', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture sous le bas du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : l’offre prend le contrôle.`); sow.push(ev); }
+    if (ok && B[k].c > H && !uts.some(u => k >= u.i && k <= u.r) && !sos.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOS', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture au-dessus du haut du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : la demande prend le contrôle.`); sos.push(ev); }
+    if (ok && B[k].c < Lo && !springs.some(u => k >= u.i && k <= u.r) && !sow.some(q => k - q.i < W.delaiEntreEvenements)) { const ev = ajoute('SOW', k, B[k].c, sansVolume ? 'sans volume' : '', `clôture sous le bas du range avec une amplitude ×${fr(SR[k])}${sansVolume ? ' (prix seul, sans volume)' : ` et un volume ×${fr(VR[k])}`} : l’offre prend le contrôle.`); sow.push(ev); }
   }
   const lps = [], lpsy = [];
   for (const so of sos) { const k = so.i, fin = Math.min(lim, k + W.lps.fenetre);
