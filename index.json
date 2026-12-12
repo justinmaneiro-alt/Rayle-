@@ -1,0 +1,587 @@
+{
+ "fichiers": {
+  "calendrier2.json": {
+   "t": 1797090342881,
+   "ok": true,
+   "octets": 13972
+  },
+  "actus-or.json": {
+   "t": 1797090342220,
+   "ok": true,
+   "octets": 11698
+  },
+  "actus-marches.json": {
+   "t": 1797090342219,
+   "ok": true,
+   "octets": 18789
+  },
+  "actus-tout.json": {
+   "t": 1797090342299,
+   "ok": true,
+   "octets": 20614
+  },
+  "yahoo-2y.json": {
+   "t": 1797090342838,
+   "ok": true,
+   "octets": 192459
+  },
+  "banques.json": {
+   "t": 1797088569921,
+   "ok": true,
+   "octets": 16914
+  },
+  "institutions.json": {
+   "t": 1797088570120,
+   "ok": true,
+   "octets": 12276
+  },
+  "sante.json": {
+   "t": 1797090343351,
+   "ok": true,
+   "octets": 28854
+  },
+  "gld.json": {
+   "t": 1797088569711,
+   "ok": true,
+   "octets": 56502
+  },
+  "cot-OR.json": {
+   "t": 1797088572292,
+   "ok": true,
+   "octets": 40139
+  },
+  "cot-SP500.json": {
+   "t": 1797088570934,
+   "ok": true,
+   "octets": 41417
+  },
+  "cot-NASDAQ.json": {
+   "t": 1797088570641,
+   "ok": true,
+   "octets": 39493
+  },
+  "cot-SOL.json": {
+   "t": 1797088572466,
+   "ok": true,
+   "octets": 9451
+  },
+  "cot-DXY.json": {
+   "t": 1797088572971,
+   "ok": true,
+   "octets": 32303
+  },
+  "cot-EURUSD.json": {
+   "t": 1797088573476,
+   "ok": true,
+   "octets": 40514
+  },
+  "cot-BTC.json": {
+   "t": 1797088572180,
+   "ok": true,
+   "octets": 37749
+  },
+  "bougies-_NDX-15m.json": {
+   "t": 1797089653880,
+   "ok": true,
+   "octets": 131967
+  },
+  "bougies-_NDX-5m.json": {
+   "t": 1797089653827,
+   "ok": true,
+   "octets": 89895
+  },
+  "bougies-_NDX-1h.json": {
+   "t": 1797089653899,
+   "ok": true,
+   "octets": 429773
+  },
+  "cot-USDCHF.json": {
+   "t": 1797088573061,
+   "ok": true,
+   "octets": 38322
+  },
+  "bougies-_GSPC-15m.json": {
+   "t": 1797089653996,
+   "ok": true,
+   "octets": 137395
+  },
+  "bougies-_GSPC-5m.json": {
+   "t": 1797089653976,
+   "ok": true,
+   "octets": 93479
+  },
+  "bougies-_NDX-1d.json": {
+   "t": 1797089653839,
+   "ok": true,
+   "octets": 224124
+  },
+  "bougies-_GSPC-1h.json": {
+   "t": 1797089654045,
+   "ok": true,
+   "octets": 448458
+  },
+  "bougies-BTC_USD-5m.json": {
+   "t": 1797089654145,
+   "ok": true,
+   "octets": 303928
+  },
+  "bougies-_GSPC-1d.json": {
+   "t": 1797089654032,
+   "ok": true,
+   "octets": 231643
+  },
+  "bougies-BTC_USD-15m.json": {
+   "t": 1797089654166,
+   "ok": true,
+   "octets": 446288
+  },
+  "bougies-BTC_USD-1h.json": {
+   "t": 1797089654272,
+   "ok": true,
+   "octets": 1316994
+  },
+  "bougies-SOL_USD-5m.json": {
+   "t": 1797089654407,
+   "ok": true,
+   "octets": 360948
+  },
+  "bougies-SOL_USD-15m.json": {
+   "t": 1797089654392,
+   "ok": true,
+   "octets": 531916
+  },
+  "bougies-BTC_USD-1d.json": {
+   "t": 1797089654157,
+   "ok": true,
+   "octets": 317594
+  },
+  "bougies-SOL_USD-1h.json": {
+   "t": 1797089654485,
+   "ok": true,
+   "octets": 1646178
+  },
+  "bougies-GC_F-15m.json": {
+   "t": 1797089654593,
+   "ok": true,
+   "octets": 361225
+  },
+  "bougies-SOL_USD-1d.json": {
+   "t": 1797089654379,
+   "ok": true,
+   "octets": 244386
+  },
+  "bougies-GC_F-5m.json": {
+   "t": 1797089654622,
+   "ok": true,
+   "octets": 245090
+  },
+  "bougies-GC_F-1h.json": {
+   "t": 1797089654658,
+   "ok": true,
+   "octets": 1098421
+  },
+  "bougies-GC_F-1d.json": {
+   "t": 1797089654602,
+   "ok": true,
+   "octets": 208966
+  },
+  "bougies-DX_Y_NYB-5m.json": {
+   "t": 1797089654951,
+   "ok": true,
+   "octets": 279968
+  },
+  "bougies-DX_Y_NYB-15m.json": {
+   "t": 1797089654972,
+   "ok": true,
+   "octets": 414726
+  },
+  "bougies-DX_Y_NYB-1h.json": {
+   "t": 1797089655038,
+   "ok": true,
+   "octets": 1301855
+  },
+  "bougies-DX_Y_NYB-1d.json": {
+   "t": 1797089654934,
+   "ok": true,
+   "octets": 223693
+  },
+  "bougies-EURUSD_X-5m.json": {
+   "t": 1797089655136,
+   "ok": true,
+   "octets": 369888
+  },
+  "bougies-EURUSD_X-15m.json": {
+   "t": 1797089655151,
+   "ok": true,
+   "octets": 519907
+  },
+  "bougies-EURUSD_X-1h.json": {
+   "t": 1797089655216,
+   "ok": true,
+   "octets": 1605697
+  },
+  "bougies-CHF_X-5m.json": {
+   "t": 1797089655329,
+   "ok": true,
+   "octets": 370612
+  },
+  "bougies-EURUSD_X-1d.json": {
+   "t": 1797089655143,
+   "ok": true,
+   "octets": 242237
+  },
+  "bougies-CHF_X-15m.json": {
+   "t": 1797089655338,
+   "ok": true,
+   "octets": 521210
+  },
+  "bougies-CHF_X-1h.json": {
+   "t": 1797089655452,
+   "ok": true,
+   "octets": 1608566
+  },
+  "jour-US100.json": {
+   "t": 1797088575996,
+   "ok": true,
+   "octets": 102828
+  },
+  "jour-US500.json": {
+   "t": 1797088576002,
+   "ok": true,
+   "octets": 99101
+  },
+  "jour-XAUUSD.json": {
+   "t": 1797088575819,
+   "ok": true,
+   "octets": 94784
+  },
+  "bougies-CHF_X-1d.json": {
+   "t": 1797089655311,
+   "ok": true,
+   "octets": 243398
+  },
+  "jour-BTC.json": {
+   "t": 1797088576024,
+   "ok": true,
+   "octets": 149491
+  },
+  "jour-SOL.json": {
+   "t": 1797088576136,
+   "ok": true,
+   "octets": 88648
+  },
+  "jour-USDCHF.json": {
+   "t": 1797088576132,
+   "ok": true,
+   "octets": 81684
+  },
+  "jour-EURUSD.json": {
+   "t": 1797088576142,
+   "ok": true,
+   "octets": 87944
+  },
+  "jour-GBPUSD.json": {
+   "t": 1797088576139,
+   "ok": true,
+   "octets": 87878
+  },
+  "jour-USDJPY.json": {
+   "t": 1797088576227,
+   "ok": true,
+   "octets": 97154
+  },
+  "jour-AUDUSD.json": {
+   "t": 1797088576254,
+   "ok": true,
+   "octets": 85446
+  },
+  "jour-EURCHF.json": {
+   "t": 1797088576241,
+   "ok": true,
+   "octets": 81856
+  },
+  "jour-VIX.json": {
+   "t": 1797088576383,
+   "ok": true,
+   "octets": 76067
+  },
+  "jour-DXY.json": {
+   "t": 1797088576220,
+   "ok": true,
+   "octets": 89999
+  },
+  "jour-US10Y.json": {
+   "t": 1797088576391,
+   "ok": true,
+   "octets": 69938
+  },
+  "jour-US2Y.json": {
+   "t": 1797088577441,
+   "ok": true,
+   "octets": 65336
+  },
+  "marches-ensemble.json": {
+   "t": 1797090349416,
+   "ok": true,
+   "octets": 17863
+  },
+  "marches-or.json": {
+   "t": 1797090355605,
+   "ok": true,
+   "octets": 15350
+  },
+  "marches-us100.json": {
+   "t": 1797090355607,
+   "ok": true,
+   "octets": 19858
+  },
+  "marches-btc.json": {
+   "t": 1797090358688,
+   "ok": true,
+   "octets": 15900
+  },
+  "marches-usd.json": {
+   "t": 1797090358691,
+   "ok": true,
+   "octets": 13956
+  },
+  "marches-chf.json": {
+   "t": 1797090358691,
+   "ok": true,
+   "octets": 11648
+  },
+  "marches-macro.json": {
+   "t": 1797090359267,
+   "ok": true,
+   "octets": 21380
+  },
+  "marches-cot.json": {
+   "t": 1797090359268,
+   "ok": true,
+   "octets": 19901
+  },
+  "marches-calendrier.json": {
+   "t": 1797090359269,
+   "ok": true,
+   "octets": 3335
+  },
+  "marches-actualites.json": {
+   "t": 1797090359270,
+   "ok": true,
+   "octets": 23504
+  },
+  "marches-correlations.json": {
+   "t": 1797090360323,
+   "ok": true,
+   "octets": 3298
+  },
+  "marches-calendrier-or.json": {
+   "t": 1797090360324,
+   "ok": true,
+   "octets": 1876
+  },
+  "marches-calendrier-us100.json": {
+   "t": 1797090360324,
+   "ok": true,
+   "octets": 1012
+  },
+  "marches-calendrier-btc.json": {
+   "t": 1797090360325,
+   "ok": true,
+   "octets": 1012
+  },
+  "marches-calendrier-usd.json": {
+   "t": 1797090360325,
+   "ok": true,
+   "octets": 1876
+  },
+  "marches-calendrier-chf.json": {
+   "t": 1797090360326,
+   "ok": true,
+   "octets": 1113
+  },
+  "marches-actualites-or.json": {
+   "t": 1797090360326,
+   "ok": true,
+   "octets": 1663
+  },
+  "marches-actualites-us100.json": {
+   "t": 1797090360327,
+   "ok": true,
+   "octets": 4025
+  },
+  "marches-actualites-btc.json": {
+   "t": 1797090360327,
+   "ok": true,
+   "octets": 1339
+  },
+  "marches-actualites-usd.json": {
+   "t": 1797090360328,
+   "ok": true,
+   "octets": 4273
+  },
+  "marches-actualites-chf.json": {
+   "t": 1797090360329,
+   "ok": true,
+   "octets": 311
+  },
+  "marches-sources.json": {
+   "t": 1797090360329,
+   "ok": true,
+   "octets": 10881
+  },
+  "jour-XAGUSD.json": {
+   "t": 1797088575816,
+   "ok": true,
+   "octets": 82526
+  },
+  "jour-WTI.json": {
+   "t": 1797088575992,
+   "ok": true,
+   "octets": 86858
+  },
+  "pro-or.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 404264
+  },
+  "pro-us100.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 340853
+  },
+  "pro-us500.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 322167
+  },
+  "pro-btc.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 465381
+  },
+  "pro-sol.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 394159
+  },
+  "pro-dxy.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 358389
+  },
+  "pro-eurusd.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 326888
+  },
+  "actus-accueil-france.json": {
+   "t": 1797090342561,
+   "ok": true,
+   "octets": 45846
+  },
+  "actus-accueil-monde.json": {
+   "t": 1797090342802,
+   "ok": true,
+   "octets": 37607
+  },
+  "actus-accueil-marches.json": {
+   "t": 1797090342805,
+   "ok": true,
+   "octets": 34314
+  },
+  "bougies-ES_F-1d.json": {
+   "t": 1797089655529,
+   "ok": true,
+   "octets": 129956
+  },
+  "bougies-NQ_F-1d.json": {
+   "t": 1797089655585,
+   "ok": true,
+   "octets": 133749
+  },
+  "bougies-NQ_F-1h.json": {
+   "t": 1797089655643,
+   "ok": true,
+   "octets": 727339
+  },
+  "bougies-ES_F-1h.json": {
+   "t": 1797089655621,
+   "ok": true,
+   "octets": 683228
+  },
+  "bougies-6E_F-1d.json": {
+   "t": 1797089655731,
+   "ok": true,
+   "octets": 242240
+  },
+  "bougies-6E_F-1h.json": {
+   "t": 1797089655832,
+   "ok": true,
+   "octets": 1322958
+  },
+  "bougies-DX_F-1h.json": {
+   "ok": false,
+   "erreur": "query1.finance.yahoo.com a répondu 404",
+   "dernierEssai": 1795215106857
+  },
+  "bougies-DX_F-1d.json": {
+   "ok": false,
+   "erreur": "query1.finance.yahoo.com a répondu 404",
+   "dernierEssai": 1795215106859
+  },
+  "bougies-6S_F-1d.json": {
+   "t": 1797089655768,
+   "ok": true,
+   "octets": 244252
+  },
+  "bougies-6S_F-1h.json": {
+   "t": 1797089655851,
+   "ok": true,
+   "octets": 1311062
+  },
+  "__marches__": {
+   "ok": false,
+   "erreur": "délai de 90 s dépassé",
+   "dernierEssai": 1796303517493
+  },
+  "bougies-CL_F-15m.json": {
+   "t": 1797089654775,
+   "ok": true,
+   "octets": 408873
+  },
+  "bougies-CL_F-1d.json": {
+   "t": 1797089654734,
+   "ok": true,
+   "octets": 233797
+  },
+  "bougies-CL_F-5m.json": {
+   "t": 1797089654786,
+   "ok": true,
+   "octets": 275508
+  },
+  "bougies-CL_F-1h.json": {
+   "t": 1797089654859,
+   "ok": true,
+   "octets": 1238125
+  },
+  "pro-petrole.json": {
+   "t": 1797089656839,
+   "ok": true,
+   "octets": 362417
+  },
+  "cerveau-fred.json": {
+   "t": 1797088573478,
+   "ok": true,
+   "octets": 25836
+  },
+  "cerveau-cot.json": {
+   "t": 1797088573478,
+   "ok": true,
+   "octets": 55235
+  }
+ },
+ "t": 1797090360329,
+ "lot": "rapide",
+ "avertissement": "Données publiques de marché, différées ; copie précédente conservée quand une source échoue."
+}
